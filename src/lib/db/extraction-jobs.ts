@@ -100,9 +100,11 @@ export async function getExtractionJob(
 
 export async function getUserExtractionJobs(
   userId: string,
-  limit: number = 10
+  limit: number = 10,
+  authenticatedSupabase?: SupabaseClient
 ): Promise<ExtractionJob[]> {
-  const { data, error } = await supabase
+  const client = authenticatedSupabase || supabase;
+  const { data, error } = await client
     .from("extraction_jobs")
     .select("*")
     .eq("user_id", userId)
@@ -117,9 +119,11 @@ export async function getUserExtractionJobs(
 }
 
 export async function getActiveExtractionJobs(
-  userId: string
+  userId: string,
+  authenticatedSupabase?: SupabaseClient
 ): Promise<ExtractionJob[]> {
-  const { data, error } = await supabase
+  const client = authenticatedSupabase || supabase;
+  const { data, error } = await client
     .from("extraction_jobs")
     .select("*")
     .eq("user_id", userId)
@@ -134,10 +138,15 @@ export async function getActiveExtractionJobs(
 }
 
 export async function cancelExtractionJob(
-  jobId: string
+  jobId: string,
+  authenticatedSupabase?: SupabaseClient
 ): Promise<ExtractionJob> {
-  return updateExtractionJob(jobId, {
-    status: "cancelled",
-    completed_at: new Date().toISOString(),
-  });
+  return updateExtractionJob(
+    jobId,
+    {
+      status: "cancelled",
+      completed_at: new Date().toISOString(),
+    },
+    authenticatedSupabase
+  );
 }
