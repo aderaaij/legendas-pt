@@ -24,11 +24,11 @@ export type ShowMappingStep = "none" | "mapping" | "creating";
  * episodes, mapping/creating a target show, and kicking off background
  * processing (with job tracking).
  */
-export function useSeriesImporter() {
+export function useSeriesImporter(initialUrl = "") {
   const { user, isAdmin } = useAuth();
   const authedFetch = useAuthedFetch();
 
-  const [seriesUrl, setSeriesUrl] = useState("");
+  const [seriesUrl, setSeriesUrl] = useState(initialUrl);
   const [isScrapingPreview, setIsScrapingPreview] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [saveToDatabase, setSaveToDatabase] = useState(true);

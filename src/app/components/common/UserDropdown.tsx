@@ -2,7 +2,7 @@
 
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Avatar } from './Avatar'
-import { User, Upload, LogOut } from 'lucide-react'
+import { User, Upload, LogOut, ListPlus } from 'lucide-react'
 import Link from 'next/link'
 import { useLanguage } from '@/hooks/useLanguage'
 
@@ -49,6 +49,17 @@ export function UserDropdown({ user, isAdmin, onSignOut }: UserDropdownProps) {
                 <span className="font-medium">{t.userMenu.profile}</span>
                 <span className="text-xs truncate max-w-40" style={{ color: 'var(--muted)' }}>{user.email}</span>
               </div>
+            </Link>
+          </DropdownMenu.Item>
+
+          <DropdownMenu.Item asChild>
+            <Link
+              href="/request"
+              className="flex items-center gap-3 px-3 py-2 text-sm rounded-sm cursor-pointer outline-none hover:bg-[rgba(255,255,255,0.06)] focus:bg-[rgba(255,255,255,0.06)]"
+              style={{ color: 'var(--text)' }}
+            >
+              <ListPlus size={16} style={{ color: 'var(--muted)' }} />
+              <span>{t.requests.navLink}</span>
             </Link>
           </DropdownMenu.Item>
 

@@ -313,6 +313,35 @@ testing the reviewer was wrong about a third of the time too.
   review. `src/lib/db/phrase-review.ts`
   is in the Next bundle, so it must not import runtime values from `@/lib/llm`.
 
+## Series Requests
+
+Signed-in users can ask for a series on `/request` by pasting an RTP Play or
+RTVE Play URL. The server checks right away whether it has subtitles and rejects
+it if not; valid requests wait for an admin in the Requests tab on `/upload`,
+where "Open in importer" prefills `SeriesImporter`. **A request never starts an
+import or any LLM work.**
+
+- **Data** (`database/series_requests.sql`): `series_requests` holds every
+  attempt, because the per-user limits count attempts. Users read their own rows,
+  admins read all and can only close open ones (`added` | `dismissed`); only the
+  service role inserts. One open request per series (partial unique index).
+- **Flow** (`src/lib/series-requests/submit.ts`, behind
+  `POST /api/series-requests` + `requireUser`): parse → library / open request /
+  recent rejection → `claim_series_request()` (limits, in the database, under a
+  per-user lock) → probe → store. Nothing is fetched from a broadcaster before
+  the claim succeeds. The limits are constants in that SQL function.
+- **Untrusted URLs:** `src/lib/sources/series-url.ts` (exact hosts, https,
+  whole-path patterns; the URL is rebuilt from the matched ids) and
+  `safe-fetch.ts` (redirects re-checked per hop, time and size caps). Don't pass
+  user input to the scrapers: `sourceIdForUrl`/`isValidUrl` are looser.
+- **Probe** (`src/lib/sources/probe.ts`): samples up to 3 episodes.
+  `no_subtitles` needs a definite "no" from every sample; any failed or
+  unrecognised page makes it `could_not_check`, which is not a rejection. If RTP
+  changes its player markup, update this along with `rtp.ts`.
+- **Deploy:** apply `database/series_requests.sql`, then deploy the app (no worker
+  change). Needs `SUPABASE_SECRET_KEY` on the app. Before the migration the form
+  answers with a generic error and the Requests tab shows the database error.
+
 ## Environment Variables Required
 
 > **Note:** the LLM keys below now belong to the **worker** (`.env.worker`), not

@@ -91,6 +91,13 @@ export function Navigation() {
           >
             {t.nav.library}
           </Link>
+          <Link
+            href="/request"
+            className="text-sm font-semibold"
+            style={{ color: "var(--muted)" }}
+          >
+            {t.requests.navLink}
+          </Link>
         </div>
 
         <div className="flex-1" />

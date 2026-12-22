@@ -13,6 +13,7 @@ import {
   Merge,
   Sparkles,
   SpellCheck,
+  Inbox,
 } from "lucide-react";
 
 import { AdminRoute } from "@/app/components/common/ProtectedRoute";
@@ -28,6 +29,7 @@ import UploadLanguagePicker from "./components/UploadLanguagePicker";
 import ShowMerger from "./components/ShowMerger";
 import EssentialsBackfill from "./components/EssentialsBackfill";
 import TranslationReviewBackfill from "./components/TranslationReviewBackfill";
+import SeriesRequests from "./components/SeriesRequests";
 
 export interface SubtitleMetadata {
   source: string;
@@ -38,8 +40,10 @@ export interface SubtitleMetadata {
 
 export default function UploadPage() {
   const [activeTab, setActiveTab] = useState<
-    "upload" | "series" | "essentials" | "review" | "merge"
+    "upload" | "series" | "requests" | "essentials" | "review" | "merge"
   >("upload");
+  // Series URL handed from a user's request to the importer.
+  const [importUrl, setImportUrl] = useState("");
   // Manual uploads default to the target language selected in the nav.
   const { lang } = useLanguage();
   const [uploadLanguage, setUploadLanguage] = useState<TargetLanguage>(lang);
@@ -93,6 +97,7 @@ export default function UploadPage() {
   const tabs = [
     { id: "upload" as const, icon: Upload, label: "Manual Upload" },
     { id: "series" as const, icon: Globe, label: "Series Import" },
+    { id: "requests" as const, icon: Inbox, label: "Requests" },
     { id: "essentials" as const, icon: Sparkles, label: "Essentials" },
     { id: "review" as const, icon: SpellCheck, label: "Review" },
     { id: "merge" as const, icon: Merge, label: "Merge Shows" },
@@ -207,7 +212,24 @@ export default function UploadPage() {
                       </div>
                       <h2 className="text-xl font-extrabold">Import a Series (RTP / RTVE)</h2>
                     </div>
-                    <SeriesImporter />
+                    <SeriesImporter initialUrl={importUrl} />
+                  </div>
+                )}
+
+                {activeTab === "requests" && (
+                  <div>
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="rounded-full p-2" style={{ background: "rgba(91,140,255,.15)" }}>
+                        <Inbox className="h-5 w-5" style={{ color: "var(--blue)" }} />
+                      </div>
+                      <h2 className="text-xl font-extrabold">Requested Series</h2>
+                    </div>
+                    <SeriesRequests
+                      onImport={(url) => {
+                        setImportUrl(url);
+                        setActiveTab("series");
+                      }}
+                    />
                   </div>
                 )}
 

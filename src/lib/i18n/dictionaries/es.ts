@@ -248,6 +248,46 @@ export const es: Dictionary = {
     statEssentials: "esenciales",
     statFirstTry: "a la primera",
   },
+  requests: {
+    navLink: "Pedir una serie",
+    meta: {
+      title: "Pedir una serie — CENA",
+      description: "Pide una serie de RTVE Play o RTP Play para la biblioteca",
+    },
+    title: "Pedir una serie",
+    intro:
+      "¿Falta alguna serie en la biblioteca? Pega la dirección de RTVE Play o RTP Play. Comprobamos al momento si tiene subtítulos, porque sin ellos no podemos añadirla.",
+    signIn: "Inicia sesión para pedir una serie.",
+    urlLabel: "Dirección de la serie",
+    urlHint:
+      "La dirección de la página de la serie o de un episodio, que empiece por https://",
+    submit: "Pedir serie",
+    checking: "Comprobando los subtítulos…",
+    results: {
+      created: (title: string) =>
+        `Petición registrada: ${title}. La revisaremos pronto.`,
+      in_library: "Esta serie ya está en la biblioteca:",
+      already_requested:
+        "Esta serie ya se ha pedido y está pendiente de revisión.",
+      invalid_url:
+        "Esta dirección no es de una serie de RTVE Play ni de RTP Play.",
+      no_subtitles: "Esta serie no tiene subtítulos, así que no podemos añadirla.",
+      not_found: "No hemos encontrado episodios de una serie en esta dirección.",
+      could_not_check:
+        "No hemos podido comprobar si esta serie tiene subtítulos. Vuelve a intentarlo más tarde.",
+      rate_limited:
+        "Has hecho muchas peticiones en poco tiempo. Inténtalo más tarde.",
+      too_many_open:
+        "Ya tienes varias peticiones pendientes. Espera una respuesta antes de hacer otra.",
+      error: "No se ha podido enviar la petición. Vuelve a intentarlo.",
+    },
+    mineHeading: "Tus peticiones",
+    statuses: {
+      open: "Pendiente de revisión",
+      added: "Añadida",
+      dismissed: "No aceptada",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sesión para ver tu perfil",
