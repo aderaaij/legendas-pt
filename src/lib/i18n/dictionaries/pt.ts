@@ -258,6 +258,14 @@ export const pt = {
     statEssentials: "essenciais",
     statFirstTry: "à primeira",
   },
+  /** CEFR levels (QECR) on phrase cards, and the filter by level. */
+  levels: {
+    label: "Nível",
+    hint: "Nível estimado do QECR (A1 a C2)",
+    filterLabel: "Filtrar frases por nível",
+    all: "Todos",
+    none: "Sem nível",
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sessão para ver o teu perfil",

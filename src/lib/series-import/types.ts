@@ -14,7 +14,8 @@ export type EpisodeStep =
   | "extracting"
   | "saving"
   | "essentials"
-  | "reviewing";
+  | "reviewing"
+  | "levelling";
 
 /** Terminal outcomes plus the in-flight sub-stages and the initial pending state. */
 export type EpisodeStatus =
@@ -62,6 +63,9 @@ export interface EpisodeState {
   /** Translation-review suggestions awaiting an admin (another non-fatal step). */
   reviewFlagCount?: number;
   reviewError?: string;
+  /** Phrases given a CEFR level (another non-fatal step). */
+  levelledCount?: number;
+  levelsError?: string;
   updatedAt: string;
 }
 

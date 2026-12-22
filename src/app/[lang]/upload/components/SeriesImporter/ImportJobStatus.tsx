@@ -202,7 +202,7 @@ function EpisodeRow({ episode }: { episode: EpisodeState }) {
                 : episode.reviewError
                   ? " · review failed"
                   : ""
-            }`
+            }${episode.levelsError ? " · levels failed" : ""}`
           : meta.label}
       </span>
     </div>

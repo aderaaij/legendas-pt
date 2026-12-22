@@ -24,6 +24,8 @@ sources (RTP Play, RTVE Play), and the LLM provider, and exposes no inbound port
   (re)generates essentials for a list of episodes from their stored subtitle.
 - `process-phrase-review.ts` — runs one `phrase_review` job: the translation
   review for a list of extractions from their stored subtitle.
+- `process-phrase-levels.ts` — runs one `phrase_levels` job: gives the phrases
+  of a list of extractions a CEFR level where they have none.
 - `env.ts` / `bootstrap.ts` — env loading + validation (bootstrap runs first).
 
 It reuses the shared, framework-free libraries under `src/lib/*`:
@@ -64,7 +66,7 @@ bypasses RLS), and at least one LLM key (`OPENAI_API_KEY` by default).
 ## Behaviour & scope (Phase 1)
 
 - Handles `rtp_series` (RTP or RTVE series import), `manual_upload`,
-  `essentials_backfill` and `phrase_review` jobs, one job at a time per worker
+  `essentials_backfill`, `phrase_review` and `phrase_levels` jobs, one job at a time per worker
   (single internal concurrency). It only claims job types it knows, so an older
   worker leaves newer job types queued for an updated one.
 - After each successful extraction it also picks the episode's **essentials**
@@ -75,6 +77,9 @@ bypasses RLS), and at least one LLM key (`OPENAI_API_KEY` by default).
   suggestions as `pending` for an admin to accept or reject on the episode edit
   page. Also non-fatal; the `phrase_review` job is the on-request, retry and
   backfill path. Needs `ANTHROPIC_API_KEY`.
+- Last, it gives each phrase a **CEFR level** (`@/lib/phrase-levels`, cheap model,
+  `LEVELS_LLM_PROVIDER`/`_MODEL`). Also non-fatal; the `phrase_levels` job is the
+  retry and backfill path.
 - Claims `queued` jobs with an **atomic claim** (`UPDATE ... WHERE status =
   'queued'`), so running **multiple workers is safe** — each job goes to exactly
   one worker, no double-processing. (One worker is plenty for this workload; the

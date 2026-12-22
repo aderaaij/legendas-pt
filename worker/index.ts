@@ -10,6 +10,7 @@ import { processSeriesImportJob } from "./process-series-import";
 import { processManualUploadJob } from "./process-manual-upload";
 import { processEssentialsBackfillJob } from "./process-essentials-backfill";
 import { processPhraseReviewJob } from "./process-phrase-review";
+import { processPhraseLevelsJob } from "./process-phrase-levels";
 import { startWorkerHeartbeat } from "./heartbeat";
 import { sleep } from "./util";
 
@@ -29,6 +30,7 @@ const JOB_TYPES = [
   "manual_upload",
   "essentials_backfill",
   "phrase_review",
+  "phrase_levels",
 ] as const;
 
 const log = (msg: string) =>
@@ -180,6 +182,9 @@ async function tick(supabase: SupabaseClient): Promise<boolean> {
         break;
       case "phrase_review":
         await processPhraseReviewJob(supabase, job, hooks);
+        break;
+      case "phrase_levels":
+        await processPhraseLevelsJob(supabase, job, hooks);
         break;
       default:
         // Fail it rather than leave it 'running' to be reclaimed forever.
