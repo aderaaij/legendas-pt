@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { studyService } from "@/lib/study-service";
 import {
+  CardStudy,
   StudyCard as StudyCardType,
   StudyRating,
   StudyDirection,
@@ -18,6 +19,8 @@ interface UseSpacedRepetitionGameProps {
    *  session row is created) only while it's open. */
   open: boolean;
   onClose: () => void;
+  /** Called with each saved review, possibly after the modal has closed. */
+  onStudied?: (study: CardStudy) => void;
 }
 
 export function useSpacedRepetitionGame({
@@ -25,6 +28,7 @@ export function useSpacedRepetitionGame({
   studyDirection,
   open,
   onClose,
+  onStudied,
 }: UseSpacedRepetitionGameProps) {
   const { isAuthenticated, user } = useAuth();
   // The id, not the object: AuthContext hands out a new user object on every
@@ -105,12 +109,13 @@ export function useSpacedRepetitionGame({
       try {
         // Process the response with spaced repetition algorithm
         if (isAuthenticated) {
-          await studyService.processStudyResponse(
+          const saved = await studyService.processStudyResponse(
             currentCard.phrase.id,
             rating,
             studyDirection,
             responseTime
           );
+          if (saved) onStudied?.(saved);
         }
 
         // Update session stats
@@ -158,7 +163,7 @@ export function useSpacedRepetitionGame({
         }
       }
     },
-    [cards, currentCardIndex, session, sessionStats, studyDirection, isAuthenticated]
+    [cards, currentCardIndex, session, sessionStats, studyDirection, isAuthenticated, onStudied]
   );
 
   const handleRestart = useCallback(() => {

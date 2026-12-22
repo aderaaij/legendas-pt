@@ -53,7 +53,9 @@ export default function EpisodePageClient({
   // The phrases' language (the show's), as opposed to the UI language `t`.
   const contentLang = toTargetLanguage(show.language);
   const { isFavorite, toggleFavorite } = useFavorites();
-  const { getProgressForPhrase } = useCardProgress(phrases.map((p) => p.id));
+  const { getProgressForPhrase, recordStudy } = useCardProgress(
+    phrases.map((p) => p.id)
+  );
   const {
     knownIds,
     recordReview,
@@ -297,6 +299,7 @@ export default function EpisodePageClient({
         language={contentLang}
         open={showStudyGame}
         onClose={() => setShowStudyGame(false)}
+        onStudied={recordStudy}
       />
 
       {essentials.length > 0 && (
