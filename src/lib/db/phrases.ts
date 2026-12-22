@@ -3,34 +3,6 @@ import { ExtractedPhrase } from "@/types/database";
 
 import { getExtractedPhrases } from "./extractions";
 
-// Search functionality
-export async function searchPhrases(
-  query: string,
-  limit: number = 50
-): Promise<ExtractedPhrase[]> {
-  const { data, error } = await supabase
-    .from("extracted_phrases")
-    .select(
-      `
-      *,
-      extraction:phrase_extractions(
-        source,
-        capture_timestamp,
-        show:shows(name),
-        episode:episodes(season, episode_number, title)
-      )
-    `
-    )
-    .or(`phrase.ilike.%${query}%,translation.ilike.%${query}%`)
-    .limit(limit);
-
-  if (error) {
-    throw new Error(`Search failed: ${error.message}`);
-  }
-
-  return data || [];
-}
-
 // Analytics
 export async function getExtractionStats() {
   const { data, error } = await supabase.from("phrase_extractions").select(`
