@@ -258,6 +258,28 @@ export const pt = {
     statEssentials: "essenciais",
     statFirstTry: "à primeira",
   },
+  /** Reader suggestions for a better translation, from the phrase cards. */
+  suggestions: {
+    button: "Sugerir outra tradução",
+    viewOwn: "Ver a tua sugestão",
+    title: "Sugerir outra tradução",
+    current: "Tradução atual",
+    textLabel: "A tua tradução, em inglês",
+    noteLabel: "Nota (opcional)",
+    notePlaceholder: "O que é que a tradução atual tem de errado?",
+    submit: "Enviar sugestão",
+    submitting: "A enviar…",
+    sent: "Sugestão enviada. Vamos analisá-la antes de mudar a tradução.",
+    errors: {
+      empty: "Escreve a tua tradução.",
+      tooLong: "O texto é demasiado longo.",
+      unchanged: "Essa já é a tradução atual.",
+      alreadyOpen: "Já tens uma sugestão por analisar para esta frase.",
+      limit: "Tens muitas sugestões por analisar. Tenta de novo quando algumas tiverem resposta.",
+      phraseMissing: "Esta frase já não existe. Atualiza a página.",
+      failed: "Não foi possível enviar a sugestão. Tenta novamente.",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sessão para ver o teu perfil",

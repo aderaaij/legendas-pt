@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useRef, useState, useMemo } from "react";
 import { FileText, Grid3X3, List } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -13,6 +13,8 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { toTargetLanguage } from "@/lib/i18n/languages";
 import { useCardProgress } from "./useCardProgress";
 import { PhraseCard } from "@/app/components/phrase/PhraseCard";
+import { SuggestTranslationModal } from "@/app/components/phrase/SuggestTranslation";
+import { SuggestTranslationButton } from "@/app/components/phrase/SuggestTranslation/SuggestTranslationButton";
 import {
   PhraseSortAndFilter,
   SortOption,
@@ -23,6 +25,7 @@ import { EssentialsSession } from "@/app/components/study/EssentialsSession";
 import type { EpisodeEssential } from "@/types/essentials";
 import { EpisodeInfoSection } from "./EpisodeInfoSection";
 import { useEssentialsProgress } from "./useEssentialsProgress";
+import { useTranslationSuggestions } from "./useTranslationSuggestions";
 
 interface EpisodePageClientProps {
   show: Show;
@@ -61,6 +64,9 @@ export default function EpisodePageClient({
   } = useEssentialsProgress(
     essentials.map((e) => e.id)
   );
+  const suggestions = useTranslationSuggestions(episode.id);
+  const [suggestingFor, setSuggestingFor] = useState<ExtractedPhrase | null>(null);
+  const suggestOpenerRef = useRef<HTMLElement | null>(null);
   const episodeTitle = `${episodeCode(episode.season, episode.episode_number)}${
     episode.title ? ` — ${episode.title}` : ""
   }`;
@@ -70,6 +76,12 @@ export default function EpisodePageClient({
     if (result?.error) {
       console.error("Error toggling favorite:", result.error);
     }
+  };
+
+  const openSuggestion = (phrase: ExtractedPhrase, opener: HTMLElement) => {
+    // Remembered so focus returns to the card when the modal closes.
+    suggestOpenerRef.current = opener;
+    setSuggestingFor(phrase);
   };
 
   const filteredAndSortedPhrases = useMemo(() => {
@@ -265,6 +277,15 @@ export default function EpisodePageClient({
                           learningState={progressData?.state || "New"}
                           isLearned={progressData?.isLearned || false}
                           viewMode={viewMode}
+                          actions={
+                            suggestions.available && (
+                              <SuggestTranslationButton
+                                phrase={phrase.phrase}
+                                sent={!!suggestions.suggestionFor(phrase.id)}
+                                onClick={(opener) => openSuggestion(phrase, opener)}
+                              />
+                            )
+                          }
                         />
                       </motion.div>
                     );
@@ -290,6 +311,17 @@ export default function EpisodePageClient({
           </div>
         )}
       </section>
+
+      <SuggestTranslationModal
+        phrase={suggestingFor}
+        sent={suggestingFor ? suggestions.suggestionFor(suggestingFor.id) : undefined}
+        onSubmit={suggestions.submit}
+        onClose={() => setSuggestingFor(null)}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          suggestOpenerRef.current?.focus();
+        }}
+      />
 
       <SpacedRepetitionGame
         episodeId={episode.id}
