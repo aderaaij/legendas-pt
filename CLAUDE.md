@@ -420,6 +420,17 @@ All page routes below live under `src/app/[lang]/` (hidden prefix, see above).
 - `/src/types/` - TypeScript type definitions (auth.ts, database.ts, phrase.ts)
 - `/src/utils/` - Utility functions for content processing and API interactions
 
+## Tests & CI
+- `npm test` runs `*.test.ts` files beside their source (`src/`, `worker/`) with
+  `node:test` through `tsx`. Unit tests cover pure logic only: no network and no
+  Supabase. Importing `@/lib/supabase` (or a `src/lib/db/*` module) throws without
+  env vars, so put testable logic in a module that doesn't.
+- `npm run typecheck` generates the route types first; plain `tsc` fails on a fresh
+  clone.
+- `.github/workflows/ci.yml` runs lint, typecheck and tests on Node 22 and 24. It has
+  no secrets and doesn't run `next build`, which prerenders from the live database;
+  Vercel builds each PR.
+
 ## Code instructions
 - Try and put hooks and hook related logic into custom hooks 
 - Create util files and functions for utility functions
