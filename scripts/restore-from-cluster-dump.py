@@ -103,6 +103,8 @@ BEGIN;
 -- Extensions the public schema depends on (no-op if Supabase already enabled them).
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
 CREATE EXTENSION IF NOT EXISTS "pgcrypto"  WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS "unaccent"  WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS "pg_trgm"   WITH SCHEMA extensions;
 """
 
 with open(OUT, "w") as f:

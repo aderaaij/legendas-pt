@@ -106,6 +106,24 @@ export interface ExtractedPhrase {
 
 export type ReviewStatus = "pending" | "accepted" | "rejected";
 
+/** A reader's proposed translation (see database/phrase_suggestions.sql). */
+export interface PhraseSuggestion {
+  id: string;
+  user_id: string;
+  /** Null once the phrase has been deleted. */
+  phrase_id: string | null;
+  episode_id: string;
+  /** The phrase as it was when the suggestion was made. */
+  original_phrase: string;
+  original_translation: string;
+  suggested_translation: string;
+  note: string | null;
+  status: ReviewStatus;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+}
+
 export type ExtractionJobType =
   | "rtp_series"
   | "manual_upload"

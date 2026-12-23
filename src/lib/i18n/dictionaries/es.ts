@@ -255,6 +255,87 @@ export const es: Dictionary = {
     all: "Todos",
     none: "Sin nivel",
   },
+  requests: {
+    navLink: "Pedir una serie",
+    meta: {
+      title: "Pedir una serie — CENA",
+      description: "Pide una serie de RTVE Play o RTP Play para la biblioteca",
+    },
+    title: "Pedir una serie",
+    intro:
+      "¿Falta alguna serie en la biblioteca? Pega la dirección de RTVE Play o RTP Play. Comprobamos al momento si tiene subtítulos, porque sin ellos no podemos añadirla.",
+    signIn: "Inicia sesión para pedir una serie.",
+    urlLabel: "Dirección de la serie",
+    urlHint:
+      "La dirección de la página de la serie o de un episodio, que empiece por https://",
+    submit: "Pedir serie",
+    checking: "Comprobando los subtítulos…",
+    results: {
+      created: (title: string) =>
+        `Petición registrada: ${title}. La revisaremos pronto.`,
+      in_library: "Esta serie ya está en la biblioteca:",
+      already_requested:
+        "Esta serie ya se ha pedido y está pendiente de revisión.",
+      invalid_url:
+        "Esta dirección no es de una serie de RTVE Play ni de RTP Play.",
+      no_subtitles: "Esta serie no tiene subtítulos, así que no podemos añadirla.",
+      not_found: "No hemos encontrado episodios de una serie en esta dirección.",
+      could_not_check:
+        "No hemos podido comprobar si esta serie tiene subtítulos. Vuelve a intentarlo más tarde.",
+      rate_limited:
+        "Has hecho muchas peticiones en poco tiempo. Inténtalo más tarde.",
+      too_many_open:
+        "Ya tienes varias peticiones pendientes. Espera una respuesta antes de hacer otra.",
+      error: "No se ha podido enviar la petición. Vuelve a intentarlo.",
+    },
+    mineHeading: "Tus peticiones",
+    statuses: {
+      open: "Pendiente de revisión",
+      added: "Añadida",
+      dismissed: "No aceptada",
+    },
+  },
+  suggestions: {
+    button: "Sugerir otra traducción",
+    viewOwn: "Ver tu sugerencia",
+    title: "Sugerir otra traducción",
+    current: "Traducción actual",
+    textLabel: "Tu traducción, en inglés",
+    noteLabel: "Nota (opcional)",
+    notePlaceholder: "¿Qué tiene de malo la traducción actual?",
+    submit: "Enviar sugerencia",
+    submitting: "Enviando…",
+    sent: "Sugerencia enviada. La revisaremos antes de cambiar la traducción.",
+    errors: {
+      empty: "Escribe tu traducción.",
+      tooLong: "El texto es demasiado largo.",
+      unchanged: "Esa ya es la traducción actual.",
+      alreadyOpen: "Ya tienes una sugerencia pendiente para esta frase.",
+      limit: "Tienes muchas sugerencias pendientes. Inténtalo de nuevo cuando hayamos revisado algunas.",
+      phraseMissing: "Esta frase ya no existe. Actualiza la página.",
+      failed: "No se ha podido enviar la sugerencia. Inténtalo de nuevo.",
+    },
+  },
+  search: {
+    title: "Buscar frases",
+    intro: "Descubre cómo se usa una palabra o expresión en las series.",
+    label: "Palabra o expresión, en español o inglés",
+    placeholder: "Español o inglés…",
+    idle: "Escribe una palabra o expresión para empezar.",
+    tooShort: "Escribe al menos dos letras.",
+    loading: "Buscando…",
+    error: "No se ha podido buscar. Inténtalo de nuevo.",
+    empty: (query: string) => `No se ha encontrado ninguna frase para «${query}».`,
+    resultCount: (n: number) =>
+      n === 1 ? "1 frase encontrada" : `${n} frases encontradas`,
+    capped: (n: number) =>
+      `Se muestran ${n} frases, pero hay más. Escribe más para acotar la búsqueda.`,
+    meta: {
+      title: "Buscar frases — CENA",
+      description:
+        "Busca frases en español e inglés y descubre en qué episodio se oyen.",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sesión para ver tu perfil",

@@ -11,7 +11,7 @@ import { useSpacedRepetitionGame } from "./useSpacedRepetitionGame";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useLanguage } from "@/hooks/useLanguage";
 import { LANGUAGES, type TargetLanguage } from "@/lib/i18n/languages";
-import { StudyDirection } from "@/types/spaced-repetition";
+import { CardStudy, StudyDirection } from "@/types/spaced-repetition";
 
 interface SpacedRepetitionGameProps {
   episodeId: string;
@@ -20,6 +20,8 @@ interface SpacedRepetitionGameProps {
   language: TargetLanguage;
   open: boolean;
   onClose: () => void;
+  /** Called with each saved review, possibly after the modal has closed. */
+  onStudied?: (study: CardStudy) => void;
 }
 
 export function SpacedRepetitionGame({
@@ -28,6 +30,7 @@ export function SpacedRepetitionGame({
   language,
   open,
   onClose,
+  onStudied,
 }: SpacedRepetitionGameProps) {
   const { t } = useLanguage();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -49,7 +52,7 @@ export function SpacedRepetitionGame({
     initializeGame,
     accuracy,
     duration,
-  } = useSpacedRepetitionGame({ episodeId, studyDirection, open, onClose });
+  } = useSpacedRepetitionGame({ episodeId, studyDirection, open, onClose, onStudied });
 
   const toggleDirection = () => {
     setStudyDirection((d) => (d === "pt-en" ? "en-pt" : "pt-en"));
