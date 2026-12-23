@@ -28,14 +28,12 @@ export function createServiceClient(): SupabaseClient {
 
 export type AuthError = { message: string; status: number };
 
-/**
- * Validate a user JWT and require the `admin` role. Used by admin-only routes
- * (e.g. the RTP import endpoints) before switching to the service-role client.
- * Returns the user id, or a typed error to map to an HTTP response.
- */
-export async function requireAdmin(
+/** Validate the caller's JWT with the auth server; `userClient` acts as them. */
+async function authenticate(
   authHeader: string | null
-): Promise<{ user: { id: string } } | { error: AuthError }> {
+): Promise<
+  { user: { id: string }; userClient: SupabaseClient } | { error: AuthError }
+> {
   if (!authHeader?.startsWith("Bearer ")) {
     return { error: { message: "Authentication required", status: 401 } };
   }
@@ -55,6 +53,32 @@ export async function requireAdmin(
     return { error: { message: "Invalid authentication", status: 401 } };
   }
 
+  return { user: { id: user.id }, userClient };
+}
+
+/**
+ * Validate a user JWT; any signed-in user passes. The route must treat the
+ * request as untrusted: this says who is asking, not that they may do it.
+ */
+export async function requireUser(
+  authHeader: string | null
+): Promise<{ user: { id: string } } | { error: AuthError }> {
+  const auth = await authenticate(authHeader);
+  return "error" in auth ? auth : { user: auth.user };
+}
+
+/**
+ * Validate a user JWT and require the `admin` role. Used by admin-only routes
+ * (e.g. the RTP import endpoints) before switching to the service-role client.
+ * Returns the user id, or a typed error to map to an HTTP response.
+ */
+export async function requireAdmin(
+  authHeader: string | null
+): Promise<{ user: { id: string } } | { error: AuthError }> {
+  const auth = await authenticate(authHeader);
+  if ("error" in auth) return auth;
+  const { user, userClient } = auth;
+
   const { data: profile, error: profileError } = await userClient
     .from("user_profiles")
     .select("role")
@@ -69,5 +93,5 @@ export async function requireAdmin(
     return { error: { message: "Admin access required", status: 403 } };
   }
 
-  return { user: { id: user.id } };
+  return { user };
 }

@@ -258,6 +258,46 @@ export const pt = {
     statEssentials: "essenciais",
     statFirstTry: "à primeira",
   },
+  /** Requesting a series (/request). */
+  requests: {
+    navLink: "Pedir uma série",
+    meta: {
+      title: "Pedir uma série — CENA",
+      description: "Pede uma série da RTP Play ou da RTVE Play para a biblioteca",
+    },
+    title: "Pedir uma série",
+    intro:
+      "Falta alguma série na biblioteca? Cola o endereço da RTP Play ou da RTVE Play. Verificamos logo se tem legendas, porque sem elas não a podemos adicionar.",
+    signIn: "Inicia sessão para pedires uma série.",
+    urlLabel: "Endereço da série",
+    urlHint:
+      "O endereço da página da série ou de um episódio, a começar por https://",
+    submit: "Pedir série",
+    checking: "A verificar as legendas…",
+    results: {
+      created: (title: string) =>
+        `Pedido registado: ${title}. Vamos analisá-lo em breve.`,
+      in_library: "Esta série já está na biblioteca:",
+      already_requested: "Esta série já foi pedida e está à espera de análise.",
+      invalid_url:
+        "Este endereço não é de uma série da RTP Play nem da RTVE Play.",
+      no_subtitles:
+        "Esta série não tem legendas, por isso não a podemos adicionar.",
+      not_found: "Não encontrámos episódios de uma série neste endereço.",
+      could_not_check:
+        "Não conseguimos verificar se esta série tem legendas. Tenta novamente mais tarde.",
+      rate_limited: "Fizeste muitos pedidos em pouco tempo. Tenta mais tarde.",
+      too_many_open:
+        "Já tens vários pedidos por analisar. Espera por uma resposta antes de fazeres outro.",
+      error: "Não foi possível enviar o pedido. Tenta novamente.",
+    },
+    mineHeading: "Os teus pedidos",
+    statuses: {
+      open: "À espera de análise",
+      added: "Adicionada",
+      dismissed: "Não aceite",
+    },
+  },
   /** Reader suggestions for a better translation, from the phrase cards. */
   suggestions: {
     button: "Sugerir outra tradução",

@@ -10,7 +10,12 @@ import SeriesPreviewCard from "./SeriesPreviewCard";
 import SeriesPreviewSkeleton from "./SeriesPreviewSkeleton";
 import { useSeriesImporter } from "./useSeriesImporter";
 
-export default function SeriesImporter() {
+interface SeriesImporterProps {
+  /** Prefills the URL field (from a series request); nothing runs by itself. */
+  initialUrl?: string;
+}
+
+export default function SeriesImporter({ initialUrl }: SeriesImporterProps) {
   const {
     user,
     isAdmin,
@@ -42,7 +47,7 @@ export default function SeriesImporter() {
     handleShowCreated,
     handleCancelMapping,
     handleCreateNewShow,
-  } = useSeriesImporter();
+  } = useSeriesImporter(initialUrl);
 
   // The mapping/creation modals should preview only the episodes the user chose
   // to import (the backend already filters on the same selection), not the whole
