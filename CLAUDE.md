@@ -199,6 +199,10 @@ The application implements a **role-based authentication system** with two user 
 - Email-based authentication with email confirmation
 - Automatic user profile creation
 - Database-level security with Row Level Security (RLS)
+- Stored subtitle text (`phrase_extractions.content_full`, `content_preview`) is
+  readable by the service role only (`database/hide_subtitle_text.sql`). Clients
+  can't `select *` from that table. After a restore, or after adding a column to
+  it that clients need, run that file again.
 - Route protection for admin-only features
 - User-specific favorites functionality
 

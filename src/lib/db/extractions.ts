@@ -8,11 +8,11 @@ import {
   Show,
 } from "@/types/database";
 
-// Every phrase_extractions column except the large `content_full` body. Used for
-// lookups/metadata reads so we don't transfer the full subtitle (only needed
-// when actually re-running an extraction).
+// Every phrase_extractions column clients may read. The subtitle text
+// (`content_full`, `content_preview`) is only for the service role, so `select()`
+// or `*` fails for everyone else: see database/hide_subtitle_text.sql.
 const EXTRACTION_COLUMNS =
-  "id, content_hash, content_preview, content_length, show_id, episode_id, source, capture_timestamp, language, max_phrases, total_phrases_found, was_truncated, extraction_params, processing_time_ms, api_cost_estimate, created_at, updated_at";
+  "id, content_hash, content_length, show_id, episode_id, source, capture_timestamp, language, max_phrases, total_phrases_found, was_truncated, extraction_params, processing_time_ms, api_cost_estimate, created_at, updated_at";
 
 export async function findExistingExtraction(
   contentHash: string
@@ -67,7 +67,7 @@ export async function saveExtraction(
   const { data: extraction, error: extractionError } = await supabase
     .from("phrase_extractions")
     .insert(extractionData)
-    .select()
+    .select(EXTRACTION_COLUMNS)
     .single();
 
   if (extractionError) {
@@ -320,7 +320,7 @@ export async function updateExtraction(
     .from("phrase_extractions")
     .update(updates)
     .eq("id", extractionId)
-    .select()
+    .select(EXTRACTION_COLUMNS)
     .single();
 
   if (error) {
