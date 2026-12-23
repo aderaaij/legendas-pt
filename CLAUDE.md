@@ -381,6 +381,26 @@ import or any LLM work.**
   change). Needs `SUPABASE_SECRET_KEY` on the app. Before the migration the form
   answers with a generic error and the Requests tab shows the database error.
 
+## Episode Lookup (browser extension)
+
+`GET /api/episode-lookup?url=<RTP Play address>` tells the RTP Play companion
+extension what we have for the page someone has open: `episode` (essentials and
+phrases), `series` (known show, unsure which episode) or `none` (a link to
+`/request?url=…`, which fills in the form but never submits it). RTP only.
+
+- **Public:** no sign-in, open CORS, cached for 5 minutes, read through the anon
+  client. It never contacts RTP, and the route must not log the address (it says
+  what someone is watching).
+- **Columns** (`src/lib/episode-lookup/store.ts`): name every one. Never select
+  `content_full`, `content_preview` or `*` from `phrase_extractions`, also not in
+  an embed: the public key may not read the subtitle text.
+- **Matching** (`match.ts`): RTP's episode id, kept in `episodes.description` as a
+  marker (`src/lib/sources/episode-marker.ts`; TVDB data can overwrite it), else
+  the program's season from `shows.rtp_links` plus the `episode` number the page
+  passes (and `season`, if it shows one). Any doubt gives `series`, not a guess.
+- The answer's shape (`src/types/episode-lookup.ts`) is a contract with installed
+  extensions: add fields, don't rename or remove them.
+
 ## Reader Suggestions
 
 Signed-in users can suggest a better translation (plus an optional note) from
