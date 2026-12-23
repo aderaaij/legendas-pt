@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { useAuthedFetch } from "@/hooks/useAuthedFetch";
 import { getUserSeriesRequests } from "@/lib/db/series-requests";
+import { parseSeriesUrl } from "@/lib/sources/series-url";
 import type { SeriesRequest, SubmitResult } from "@/types/series-request";
 
 /** "error": the request itself failed (offline, signed out, server trouble). */
 export type SubmitOutcome = SubmitResult | { status: "error" };
 
-/** Submits series requests and lists the signed-in user's earlier ones. */
+/**
+ * Submits series requests and lists the signed-in user's earlier ones.
+ * `?url=` fills in the address (the browser extension links here with it); it
+ * must pass the same check as a submitted one, and is never sent by itself.
+ */
 export function useSeriesRequests(userId: string) {
+  const prefilled = parseSeriesUrl(useSearchParams().get("url"))?.url ?? "";
   const authedFetch = useAuthedFetch();
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(prefilled);
   const [submitting, setSubmitting] = useState(false);
   const [outcome, setOutcome] = useState<SubmitOutcome | null>(null);
   const [requests, setRequests] = useState<SeriesRequest[]>([]);

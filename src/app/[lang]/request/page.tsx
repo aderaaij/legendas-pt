@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { toTargetLanguage } from "@/lib/i18n/languages";
@@ -14,5 +15,10 @@ export async function generateMetadata({
 }
 
 export default function RequestPage() {
-  return <RequestPageClient />;
+  // The form reads `?url=`, which a prerendered page can't know.
+  return (
+    <Suspense>
+      <RequestPageClient />
+    </Suspense>
+  );
 }
