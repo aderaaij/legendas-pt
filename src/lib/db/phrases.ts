@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase-client";
 import { ExtractedPhrase } from "@/types/database";
+import { normalizePhrase } from "@/utils/normalizePhrase";
 
 import { getExtractedPhrases } from "./extractions";
 
@@ -120,15 +121,6 @@ export async function addPhrase(
   }
 
   return data;
-}
-
-// Normalize phrase for comparison (remove case, punctuation, extra spaces)
-function normalizePhrase(phrase: string): string {
-  return phrase
-    .toLowerCase()
-    .replace(/[^\w\s]/g, "") // Remove punctuation
-    .replace(/\s+/g, " ") // Normalize spaces
-    .trim();
 }
 
 // Find duplicate phrases within an extraction
