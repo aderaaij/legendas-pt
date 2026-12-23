@@ -12,6 +12,7 @@ import { extractFromSubtitle } from "@/lib/extractor";
 import { persistExtraction } from "@/lib/db/extractions";
 import { generateEpisodeEssentials } from "@/lib/essentials/generate";
 import { reviewExtraction } from "@/lib/phrase-review/review-extraction";
+import { classifyExtraction } from "@/lib/phrase-levels/classify-extraction";
 import { MissingApiKeyError, UnknownProviderError } from "@/lib/llm/providers";
 import { generateContentHash } from "@/utils/extractPhrasesUtils";
 import type { Provider } from "@/lib/llm/types";
@@ -45,6 +46,8 @@ export interface ProcessEpisodeResult {
   essentialsError?: string;
   reviewFlagCount?: number;
   reviewError?: string;
+  levelledCount?: number;
+  levelsError?: string;
 }
 
 export async function processEpisode(
@@ -268,11 +271,26 @@ export async function processEpisode(
       reviewError instanceof Error ? reviewError.message : "Failed to review translations";
   }
 
+  // CEFR levels for the level filter. Non-fatal and tried once, like the others;
+  // the phrase_levels backfill job is the retry path.
+  const levels: Pick<ProcessEpisodeResult, "levelledCount" | "levelsError"> = {};
+  await onStep?.("levelling");
+  try {
+    levels.levelledCount = await classifyExtraction(supabase, {
+      extractionId: result.extractionId,
+      language,
+    });
+  } catch (levelsError) {
+    levels.levelsError =
+      levelsError instanceof Error ? levelsError.message : "Failed to level phrases";
+  }
+
   return {
     status: "success",
     extractionId: result.extractionId,
     phraseCount: extraction.phrases.length,
     ...essentials,
     ...review,
+    ...levels,
   };
 }

@@ -323,6 +323,35 @@ testing the reviewer was wrong about a third of the time too.
   review. `src/lib/db/phrase-review.ts`
   is in the Next bundle, so it must not import runtime values from `@/lib/llm`.
 
+## Phrase Levels (CEFR)
+
+Each phrase can have a CEFR level (A1–C2), shown on its card. On the episode page
+learners pick one or more levels to filter by; "Sem nível" selects the phrases
+without one, and the filter is hidden when no phrase in the episode has a level.
+The study deck and Anki export formats don't use levels.
+
+- **Data** (`database/phrase_levels.sql`): `extracted_phrases.cefr_level`, null =
+  not levelled yet. That null is the only state: there is no "done" marker, so
+  phrases added by hand or skipped by the model are picked up by the next
+  backfill. To level an episode again, set the column to null on its phrases and
+  run the backfill. Editing a phrase's text keeps its level.
+- **Generation** (worker only): `src/lib/llm/classify-levels.ts` (prompt, Zod
+  schema; the provider's cheap extraction model, override with
+  `LEVELS_LLM_PROVIDER`/`_MODEL`), `src/lib/phrase-levels/classify-extraction.ts`
+  (load unlevelled phrases → batches of 100 → save per batch). A non-fatal step
+  after the translation review in series-import and manual-upload. The
+  `phrase_levels` job (`worker/process-phrase-levels.ts`, enqueued by
+  `POST /api/phrase-levels/start` from the Levels tab on `/upload`) is the retry
+  and backfill path.
+- **UI:** `src/lib/phrase-levels/cefr.ts` (pure filter logic), `LevelFilter`,
+  `LevelBadge`, `useLevelFilter`. `src/lib/db/phrase-levels.ts` is in the Next
+  bundle, so it must not import runtime values from `@/lib/llm`.
+- **Deploy:** `phrase_levels.sql` → worker → app → run the backfill. Apply it after
+  `essentials.sql` and `phrase_review.sql`, and again if either is re-run: both
+  reset the `job_type` check to a list without `phrase_levels`. Before the
+  migration, pages work without levels and the worker step records an error
+  without calling the model.
+
 ## Series Requests
 
 Signed-in users can ask for a series on `/request` by pasting an RTP Play or

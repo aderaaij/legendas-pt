@@ -11,6 +11,7 @@ import {
   Languages,
   Globe,
   Merge,
+  Signal,
   Sparkles,
   SpellCheck,
   Inbox,
@@ -30,6 +31,7 @@ import UploadLanguagePicker from "./components/UploadLanguagePicker";
 import ShowMerger from "./components/ShowMerger";
 import EssentialsBackfill from "./components/EssentialsBackfill";
 import TranslationReviewBackfill from "./components/TranslationReviewBackfill";
+import PhraseLevelsBackfill from "./components/PhraseLevelsBackfill";
 import SeriesRequests from "./components/SeriesRequests";
 import ReaderSuggestionsList from "./components/ReaderSuggestionsList";
 
@@ -47,6 +49,7 @@ export default function UploadPage() {
     | "requests"
     | "essentials"
     | "review"
+    | "levels"
     | "suggestions"
     | "merge"
   >("upload");
@@ -108,6 +111,7 @@ export default function UploadPage() {
     { id: "requests" as const, icon: Inbox, label: "Requests" },
     { id: "essentials" as const, icon: Sparkles, label: "Essentials" },
     { id: "review" as const, icon: SpellCheck, label: "Review" },
+    { id: "levels" as const, icon: Signal, label: "Levels" },
     { id: "suggestions" as const, icon: MessageSquarePlus, label: "Suggestions" },
     { id: "merge" as const, icon: Merge, label: "Merge Shows" },
   ];
@@ -263,6 +267,18 @@ export default function UploadPage() {
                       <h2 className="text-xl font-extrabold">Translation Review</h2>
                     </div>
                     <TranslationReviewBackfill />
+                  </div>
+                )}
+
+                {activeTab === "levels" && (
+                  <div>
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="rounded-full p-2" style={{ background: "rgba(245,196,81,.15)" }}>
+                        <Signal className="h-5 w-5" style={{ color: "var(--gold)" }} />
+                      </div>
+                      <h2 className="text-xl font-extrabold">Phrase Levels</h2>
+                    </div>
+                    <PhraseLevelsBackfill />
                   </div>
                 )}
 

@@ -41,4 +41,6 @@ export interface ManualUploadResults {
   essentialsError?: string;
   reviewFlagCount?: number;
   reviewError?: string;
+  levelledCount?: number;
+  levelsError?: string;
 }

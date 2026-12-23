@@ -26,6 +26,7 @@ const STEP_LABELS: Record<EpisodeStep, string> = {
   saving: "Saving",
   essentials: "Picking essentials",
   reviewing: "Reviewing translations",
+  levelling: "Levelling phrases",
 };
 
 function computeSummary(
@@ -172,6 +173,8 @@ export async function processSeriesImportJob(
       essentialsError: outcome.essentialsError,
       reviewFlagCount: outcome.reviewFlagCount,
       reviewError: outcome.reviewError,
+      levelledCount: outcome.levelledCount,
+      levelsError: outcome.levelsError,
       updatedAt: new Date().toISOString(),
     };
     if (outcome.essentialsError) {
@@ -179,6 +182,9 @@ export async function processSeriesImportJob(
     }
     if (outcome.reviewError) {
       log(`job ${job.id}: ep ${ep.episodeNumber} review failed — ${outcome.reviewError}`);
+    }
+    if (outcome.levelsError) {
+      log(`job ${job.id}: ep ${ep.episodeNumber} levels failed — ${outcome.levelsError}`);
     }
 
     const summary = computeSummary(episodes, total);

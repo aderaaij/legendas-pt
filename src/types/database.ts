@@ -1,5 +1,6 @@
 // Database schema types for Supabase tables.
 import type { TargetLanguage } from "@/lib/i18n/languages";
+import type { CefrLevel } from "@/lib/phrase-levels/cefr";
 
 // One RTP "programa" page for a show. A show can have several (one per season),
 // because RTP often gives each season its own program id. `season` is optional:
@@ -98,6 +99,8 @@ export interface ExtractedPhrase {
   review_translation?: string | null;
   review_issue?: string | null;
   review_status?: ReviewStatus | null;
+  /** CEFR level (see database/phrase_levels.sql); null = not levelled yet. */
+  cefr_level?: CefrLevel | null;
   created_at: string;
 }
 
@@ -125,7 +128,8 @@ export type ExtractionJobType =
   | "rtp_series"
   | "manual_upload"
   | "essentials_backfill"
-  | "phrase_review";
+  | "phrase_review"
+  | "phrase_levels";
 
 export interface ExtractionJob {
   id: string;

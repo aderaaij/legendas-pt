@@ -14,6 +14,7 @@ import { extractFromSubtitle } from "@/lib/extractor";
 import { persistExtraction } from "@/lib/db/extractions";
 import { generateEpisodeEssentials } from "@/lib/essentials/generate";
 import { reviewExtraction } from "@/lib/phrase-review/review-extraction";
+import { classifyExtraction } from "@/lib/phrase-levels/classify-extraction";
 import { MissingApiKeyError, UnknownProviderError } from "@/lib/llm/providers";
 import { normalizeShowName } from "@/utils/slugify";
 import { toTargetLanguage, type TargetLanguage } from "@/lib/i18n/languages";
@@ -273,6 +274,22 @@ export async function processManualUploadJob(
       }
     }
 
+    // CEFR levels: non-fatal and tried once, like the review.
+    const levels: Pick<ManualUploadResults, "levelledCount" | "levelsError"> = {};
+    if (!result.alreadyExists) {
+      await writeStage("Levelling phrases", "levelling");
+      try {
+        levels.levelledCount = await classifyExtraction(supabase, {
+          extractionId: result.extractionId,
+          language,
+        });
+      } catch (levelsError) {
+        levels.levelsError =
+          levelsError instanceof Error ? levelsError.message : "Failed to level phrases";
+        log(`job ${job.id}: levels failed — ${levels.levelsError}`);
+      }
+    }
+
     await updateExtractionJob(
       job.id,
       {
@@ -288,6 +305,7 @@ export async function processManualUploadJob(
           extractionId: result.extractionId,
           ...essentials,
           ...review,
+          ...levels,
         } as unknown as Results,
         completed_at: new Date().toISOString(),
       },

@@ -4,6 +4,7 @@ import { ExtractedPhrase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { FavoriteButton } from "../common/FavoriteButton";
+import { LevelBadge } from "./LevelBadge";
 
 interface PhraseCardProps {
   phrase: ExtractedPhrase;
@@ -83,8 +84,12 @@ export const PhraseCard = ({
           <div className="text-[15px] font-bold leading-snug" style={{ color: "var(--text)" }}>
             {phrase.phrase}
           </div>
-          <div className="text-[13.5px] leading-snug" style={{ color: "var(--muted)" }}>
+          <div
+            className="flex items-start justify-between gap-3 text-[13.5px] leading-snug"
+            style={{ color: "var(--muted)" }}
+          >
             {phrase.translation}
+            {phrase.cefr_level && <LevelBadge level={phrase.cefr_level} />}
           </div>
         </div>
         {actions}
@@ -113,6 +118,7 @@ export const PhraseCard = ({
           </div>
         </div>
         <div className="flex shrink-0 items-start gap-2.5">
+          {phrase.cefr_level && <LevelBadge level={phrase.cefr_level} />}
           {actions}
           <FavoriteButton
             phraseId={phrase.id}

@@ -12,7 +12,9 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toTargetLanguage } from "@/lib/i18n/languages";
 import { useCardProgress } from "./useCardProgress";
+import { useLevelFilter } from "./useLevelFilter";
 import { PhraseCard } from "@/app/components/phrase/PhraseCard";
+import { LevelFilter } from "@/app/components/phrase/LevelFilter";
 import { SuggestTranslationModal } from "@/app/components/phrase/SuggestTranslation";
 import { SuggestTranslationButton } from "@/app/components/phrase/SuggestTranslation/SuggestTranslationButton";
 import {
@@ -50,6 +52,13 @@ export default function EpisodePageClient({
   const [isExportMode, setIsExportMode] = useState(false);
   const [showStudyGame, setShowStudyGame] = useState(false);
   const [showEssentials, setShowEssentials] = useState(false);
+  const {
+    options: levelOptions,
+    selected: selectedLevels,
+    levelPhrases,
+    toggle: toggleLevel,
+    clear: clearLevels,
+  } = useLevelFilter(phrases);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const { isAuthenticated } = useAuth();
   const { t } = useLanguage();
@@ -87,10 +96,10 @@ export default function EpisodePageClient({
   };
 
   const filteredAndSortedPhrases = useMemo(() => {
-    let filtered = phrases;
+    let filtered = levelPhrases;
 
     if (filterOption === "favorites") {
-      filtered = phrases.filter((phrase) => isFavorite(phrase.id));
+      filtered = levelPhrases.filter((phrase) => isFavorite(phrase.id));
     }
 
     if (sortOption === "alphabetical") {
@@ -112,7 +121,7 @@ export default function EpisodePageClient({
     }
 
     return filtered;
-  }, [phrases, sortOption, filterOption, isFavorite, getProgressForPhrase]);
+  }, [levelPhrases, sortOption, filterOption, isFavorite, getProgressForPhrase]);
 
   const handlePhraseToggle = (phraseId: string) => {
     setSelectedPhrases((prev) => {
@@ -228,6 +237,13 @@ export default function EpisodePageClient({
               )}
             </div>
 
+            <LevelFilter
+              options={levelOptions}
+              selected={selectedLevels}
+              onToggle={toggleLevel}
+              onClear={clearLevels}
+            />
+
             {isExportMode && (
               <div className="mb-6">
                 <AnkiExporter
@@ -296,7 +312,7 @@ export default function EpisodePageClient({
               </AnimatePresence>
             ) : (
               <div className="py-8 text-center" style={{ color: "var(--muted)" }}>
-                {filterOption === "favorites"
+                {filterOption === "favorites" && selectedLevels.size === 0
                   ? t.episode.noFavorites
                   : t.episode.noMatches}
               </div>

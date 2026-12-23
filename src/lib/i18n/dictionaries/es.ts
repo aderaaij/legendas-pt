@@ -248,6 +248,13 @@ export const es: Dictionary = {
     statEssentials: "esenciales",
     statFirstTry: "a la primera",
   },
+  levels: {
+    label: "Nivel",
+    hint: "Nivel estimado del MCER (A1 a C2)",
+    filterLabel: "Filtrar frases por nivel",
+    all: "Todos",
+    none: "Sin nivel",
+  },
   requests: {
     navLink: "Pedir una serie",
     meta: {
