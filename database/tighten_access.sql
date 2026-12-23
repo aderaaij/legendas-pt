@@ -1,4 +1,4 @@
--- Tighten Row-Level Security on extraction_jobs and user_profiles.
+-- Tighten access to extraction_jobs, user_profiles and get_due_cards_for_user.
 --
 --   extraction_jobs: only admins may create, change or delete jobs. The app
 --     enqueues through admin-only endpoints using the service role (which
@@ -58,5 +58,16 @@ ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
 -- changed with the service role.
 CREATE POLICY "Users can read their own profile" ON public.user_profiles
   FOR SELECT TO authenticated USING (auth.uid() = id);
+
+-- An older overload of get_due_cards_for_user is SECURITY DEFINER and trusts the
+-- user id it is given. Only the server may call it. The app uses the overload
+-- with p_study_direction, which runs with the caller's own permissions.
+DO $$
+DECLARE f regprocedure := to_regprocedure('public.get_due_cards_for_user(uuid, uuid, integer)');
+BEGIN
+  IF f IS NOT NULL THEN
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', f);
+  END IF;
+END $$;
 
 COMMIT;
