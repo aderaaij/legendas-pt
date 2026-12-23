@@ -1,25 +1,51 @@
 const PANEL_ID = 'cena-companion';
 
-const PANEL_TEXT = {
-  hide: 'Esconder o painel da CENA',
-  show: 'Mostrar o painel da CENA',
-  loading: 'A carregar…',
-  failed: 'Não foi possível ligar à CENA.',
-  retry: 'Tentar novamente',
-  episode: ({ season, number }) => `Temporada ${season}, Episódio ${number}`,
-  study: 'Estudar na CENA',
-  essentials: 'Essenciais',
-  phrases: 'Frases',
-  noPhrases: 'Este episódio ainda não tem frases extraídas.',
-  waiting: 'Liga as legendas no leitor para realçar as frases quando se ouvem.',
-  watching: 'As frases ficam realçadas quando aparecem nas legendas.',
-  heard: 'Ouviu-se agora',
-  inLibrary: 'Esta série está na CENA.',
-  unknownEpisode: 'Esta série está na CENA, mas não conseguimos identificar este episódio.',
-  openSeries: 'Ver os episódios',
-  notInLibrary: 'Esta série ainda não está na CENA.',
-  request: 'Pedir esta série',
+// In the language of the series, like the site itself.
+const PANEL_TEXTS = {
+  pt: {
+    hide: 'Esconder o painel da CENA',
+    show: 'Mostrar o painel da CENA',
+    loading: 'A carregar…',
+    failed: 'Não foi possível ligar à CENA.',
+    retry: 'Tentar novamente',
+    episode: ({ season, number }) => `Temporada ${season}, Episódio ${number}`,
+    study: 'Estudar na CENA',
+    essentials: 'Essenciais',
+    phrases: 'Frases',
+    noPhrases: 'Este episódio ainda não tem frases extraídas.',
+    waiting: 'Liga as legendas no leitor para realçar as frases quando se ouvem.',
+    watching: 'As frases ficam realçadas quando aparecem nas legendas.',
+    heard: 'Ouviu-se agora',
+    inLibrary: 'Esta série está na CENA.',
+    unknownEpisode: 'Esta série está na CENA, mas não conseguimos identificar este episódio.',
+    openSeries: 'Ver os episódios',
+    notInLibrary: 'Esta série ainda não está na CENA.',
+    request: 'Pedir esta série',
+  },
+  es: {
+    hide: 'Ocultar el panel de CENA',
+    show: 'Mostrar el panel de CENA',
+    loading: 'Cargando…',
+    failed: 'No se ha podido conectar con CENA.',
+    retry: 'Volver a intentarlo',
+    episode: ({ season, number }) => `Temporada ${season}, episodio ${number}`,
+    study: 'Estudiar en CENA',
+    essentials: 'Esenciales',
+    phrases: 'Frases',
+    noPhrases: 'Este episodio aún no tiene frases extraídas.',
+    waiting: 'Activa los subtítulos en español en el reproductor para resaltar las frases cuando se oyen.',
+    watching: 'Las frases se resaltan cuando aparecen en los subtítulos en español.',
+    heard: 'Se acaba de oír',
+    inLibrary: 'Esta serie está en CENA.',
+    unknownEpisode: 'Esta serie está en CENA, pero no hemos podido identificar este episodio.',
+    openSeries: 'Ver los episodios',
+    notInLibrary: 'Esta serie aún no está en CENA.',
+    request: 'Pedir esta serie',
+  },
 };
+
+const PANEL_TEXT = PANEL_TEXTS[SITE.language];
+const PANEL_LOCALE = { pt: 'pt-PT', es: 'es-ES' }[SITE.language];
 
 const PANEL_STYLE = `
   :host { all: initial; color-scheme: light dark; }
@@ -79,11 +105,11 @@ function makeCenaLink(path, label) {
 
 function makeEntry({ text, translation }, tag) {
   return makeElement(tag, {},
-    makeElement('p', { className: 'phrase', lang: 'pt-PT' }, text),
+    makeElement('p', { className: 'phrase', lang: PANEL_LOCALE }, text),
     makeElement('p', { className: 'translation', lang: 'en' }, translation));
 }
 
-/** The panel, in a shadow root so RTP's styles stay out. Put `host` in the page and call one of the show functions. */
+/** The panel, in a shadow root so the site's styles stay out. Put `host` in the page and call one of the show functions. */
 function createPanel({ onToggle }) {
   const host = makeElement('div', { id: PANEL_ID });
   const shadow = host.attachShadow({ mode: 'open' });
@@ -92,7 +118,7 @@ function createPanel({ onToggle }) {
   toggle.setAttribute('aria-controls', 'body');
   shadow.append(
     makeElement('style', {}, PANEL_STYLE),
-    makeElement('section', { className: 'panel', lang: 'pt-PT', ariaLabel: 'CENA' }, makeElement('header', {}, toggle), body));
+    makeElement('section', { className: 'panel', lang: PANEL_LOCALE, ariaLabel: 'CENA' }, makeElement('header', {}, toggle), body));
 
   const setCollapsed = (collapsed) => {
     body.hidden = collapsed;

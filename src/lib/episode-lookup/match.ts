@@ -9,7 +9,7 @@ export interface EpisodeCandidate {
   season: number | null;
   episode_number: number | null;
   title: string | null;
-  /** Holds the import's marker with RTP's episode id, unless TVDB replaced it. */
+  /** Holds the import's marker with the broadcaster's episode id, unless TVDB replaced it. */
   description: string | null;
 }
 
@@ -18,12 +18,16 @@ const only = <T>(values: Iterable<T>): T | undefined => {
   return distinct.length === 1 ? distinct[0] : undefined;
 };
 
-/** The season the program covers (RTP has a program per season), if that's certain. */
+/** The season of the page that is open, if that's certain. */
 function seasonOf(
   query: LookupQuery,
   links: RtpLink[],
   episodes: EpisodeCandidate[]
 ): number | undefined {
+  // RTVE has one program for all seasons, so our link's season says nothing about the page.
+  if (query.source === "rtve") return query.season;
+
+  // RTP has a program per season.
   const keyed = links.map((link) => ({
     key: parseSeriesUrl(link.url)?.key,
     season: link.season,
@@ -45,7 +49,7 @@ function seasonOf(
 }
 
 /**
- * The show's episode that the visitor has open: by RTP's episode id, else by
+ * The show's episode that the visitor has open: by the broadcaster's episode id, else by
  * season and number. Undefined when in doubt; the wrong episode's phrases are
  * worse than none.
  */
@@ -55,7 +59,7 @@ export function matchEpisode(
   episodes: EpisodeCandidate[]
 ): EpisodeCandidate | undefined {
   if (query.episodeId) {
-    const marker = episodeMarker("rtp", query.episodeId);
+    const marker = episodeMarker(query.source, query.episodeId);
     const marked = episodes.filter((episode) => episode.description === marker);
     if (marked.length > 0) return only(marked);
   }
@@ -68,7 +72,7 @@ export function matchEpisode(
       (episode) => episode.season === season && episode.episode_number === query.number
     )
   );
-  // Known to be another RTP episode: the numbering doesn't line up.
-  if (query.episodeId && isEpisodeMarker("rtp", match?.description)) return undefined;
+  // Known to be another of the broadcaster's episodes: the numbering doesn't line up.
+  if (query.episodeId && isEpisodeMarker(query.source, match?.description)) return undefined;
   return match;
 }

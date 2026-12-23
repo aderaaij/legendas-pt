@@ -1,0 +1,29 @@
+/* Makes room beside RTVE's player. The row also holds the title, laid over the picture, so it can't become a flex row. */
+@media (min-width: 992px) {
+  [data-cena='row'] {
+    --cena-room: 352px;
+  }
+
+  [data-cena='row']:has(> #cena-companion[data-collapsed]) {
+    --cena-room: 60px;
+  }
+
+  /* When it can't play, RTVE centres the player with an offset; from the left there is room on one side. */
+  [data-cena='player'] {
+    left: 0 !important;
+    margin-right: var(--cena-room) !important;
+    transform: none !important;
+    width: calc(100% - var(--cena-room)) !important;
+  }
+
+  /* Below the site's header, which lies over the row, and as tall as the player: the list scrolls (panel.js). */
+  [data-cena='row'] > #cena-companion {
+    bottom: 0;
+    margin: 0;
+    position: absolute;
+    right: 0;
+    top: 84px;
+    width: calc(var(--cena-room) - 12px);
+    z-index: 2;
+  }
+}

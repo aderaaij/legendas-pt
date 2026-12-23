@@ -33,8 +33,8 @@ const eslintConfig = defineConfig([
         [
           "AbortController", "AbortSignal", "Event", "MutationObserver", "NodeFilter",
           "URL", "document", "fetch", "location", "module", "setInterval", "window",
-          "CENA_ORIGIN", "PANEL_ID", "PANEL_TEXT", "createMatcher", "createPanel",
-          "findRtpPlayer", "readRtpPage", "watchRtpCaptions",
+          "CENA_ORIGIN", "PANEL_ID", "PANEL_TEXT", "SITE", "createMatcher", "createPanel",
+          "watchCaptions",
         ].map((name) => [name, "readonly"])
       ),
     },

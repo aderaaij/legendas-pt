@@ -25,7 +25,7 @@ const failure = (error: EpisodeLookupError["error"], status: number) =>
   });
 
 /**
- * What we have for an RTP Play address: `?url=`, plus optionally the `season`
+ * What we have for an RTP Play or RTVE Play address: `?url=`, plus optionally the `season`
  * and `episode` numbers the page shows. Public; used by the browser extension.
  */
 export async function GET(request: NextRequest) {

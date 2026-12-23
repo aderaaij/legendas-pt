@@ -21,7 +21,7 @@ const store: LookupStore = {
   listPhrases: async (id) => (id === "x" ? phrases : []),
 };
 const lookup = (key: string, episodeId?: string) =>
-  lookupEpisode(store, { key, episodeId, seriesUrl: "https://www.rtp.pt/play/p9/outra" });
+  lookupEpisode(store, { source: "rtp", key, episodeId, seriesUrl: "https://www.rtp.pt/play/p9/outra" });
 
 test("a known episode comes with its page, essentials and phrases", async () => {
   assert.deepEqual(await lookup("rtp:p1", "e2"), {

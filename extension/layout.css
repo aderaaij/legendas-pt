@@ -1,32 +1,8 @@
-/* Makes room for the panel. Only touches elements that content.js marked, never RTP's own names. */
+/* The panel's place in any page; rtp.css and rtve.css make room beside the player.
+   They only touch elements that content.js marked, never the site's own names. */
 #cena-companion {
   display: block;
   margin-top: 12px;
-}
-
-@media (min-width: 992px) {
-  [data-cena='row'] {
-    display: flex !important;
-  }
-
-  [data-cena='player'] {
-    align-self: flex-start;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  /* As tall as the player: its content is taken out of the flow and scrolls (panel.js). */
-  [data-cena='row'] > #cena-companion {
-    flex: 0 0 340px;
-    margin: 6px 0 0 12px;
-    min-height: 380px;
-    position: relative;
-  }
-
-  [data-cena='row'] > #cena-companion[data-collapsed] {
-    flex-basis: 48px;
-    min-height: 0;
-  }
 }
 
 /* Pages without a player. */

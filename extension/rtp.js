@@ -53,38 +53,12 @@ function findRtpPlayer(doc) {
   return row ? { player, row } : null;
 }
 
-/** Calls `onCaption` with the text on screen each time it changes. Returns a stop function. */
-function watchRtpCaptions(player, onCaption) {
-  let area = null;
-  let shown = '';
-  const read = () => {
-    const text = visibleText(area);
-    if (text === shown) return;
-    shown = text;
-    if (text) onCaption(text);
-  };
-  const areaObserver = new MutationObserver(read);
-  // The player creates the area when it has loaded the subtitles, and may replace it.
-  const findArea = () => {
-    const found = player.querySelector(RTP_SELECTORS.captions);
-    if (found === area) return;
-    areaObserver.disconnect();
-    area = found;
-    if (area) areaObserver.observe(area, { childList: true, subtree: true, characterData: true });
-    if (area) read();
-  };
-  const playerObserver = new MutationObserver(findArea);
-  playerObserver.observe(player, { childList: true, subtree: true });
-  findArea();
-  return () => { areaObserver.disconnect(); playerObserver.disconnect(); };
-}
-
-/** Text of an element with a space between its parts, so lines don't run into each other. */
-function visibleText(root) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const parts = [];
-  while (walker.nextNode()) parts.push(walker.currentNode.data);
-  return parts.join(' ').replace(/\s+/g, ' ').trim();
-}
+/** What content.js and panel.js need to know about a site; rtve.js has the same. */
+const SITE = {
+  language: 'pt',
+  readPage: readRtpPage,
+  findPlayer: findRtpPlayer,
+  watchCaptions: (player, onCaption) => watchCaptions(player, RTP_SELECTORS.captions, onCaption),
+};
 
 if (typeof module !== 'undefined') module.exports = { readRtpPage };
