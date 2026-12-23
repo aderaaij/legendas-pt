@@ -256,6 +256,16 @@ The application includes an advanced spaced repetition system for optimal langua
 - Intelligent scheduling based on individual memory patterns per cognitive skill
 - Seamless integration with existing authentication and favorites systems
 
+## Phrase Card Progress
+
+The progress bar, state label and progress sort on the episode page come from
+`useCardProgress`: it loads the user's `user_card_studies` once, then
+`SpacedRepetitionGame` reports every saved review through `onStudied`. There is
+no refetch when the modal closes, so a save still in flight at that moment also
+reaches the card. Both study directions have their own row; a card shows the
+direction **reviewed last** (tie: `pt-en`). The pure rules are in
+`src/utils/cardProgress.ts`. No migration.
+
 ## Episode Essentials
 
 Each episode can have a small **essentials** deck: the 20–30 expressions a
