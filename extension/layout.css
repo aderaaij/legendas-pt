@@ -1,0 +1,45 @@
+/* Makes room for the panel. Only touches elements that content.js marked, never RTP's own names. */
+#cena-companion {
+  display: block;
+  margin-top: 12px;
+}
+
+@media (min-width: 992px) {
+  [data-cena='row'] {
+    display: flex !important;
+  }
+
+  [data-cena='player'] {
+    align-self: flex-start;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* As tall as the player: its content is taken out of the flow and scrolls (panel.js). */
+  [data-cena='row'] > #cena-companion {
+    flex: 0 0 340px;
+    margin: 6px 0 0 12px;
+    min-height: 380px;
+    position: relative;
+  }
+
+  [data-cena='row'] > #cena-companion[data-collapsed] {
+    flex-basis: 48px;
+    min-height: 0;
+  }
+}
+
+/* Pages without a player. */
+#cena-companion[data-floating] {
+  bottom: 16px;
+  margin: 0;
+  max-width: calc(100vw - 32px);
+  position: fixed;
+  right: 16px;
+  width: 320px;
+  z-index: 1000;
+}
+
+#cena-companion[data-floating][data-collapsed] {
+  width: auto;
+}
