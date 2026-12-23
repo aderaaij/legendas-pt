@@ -7,6 +7,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSeriesSource } from "@/lib/sources";
+import { episodeMarker as markerFor } from "@/lib/sources/episode-marker";
 import type { SeriesSourceId } from "@/lib/sources/meta";
 import { extractFromSubtitle } from "@/lib/extractor";
 import { persistExtraction } from "@/lib/db/extractions";
@@ -70,7 +71,7 @@ export async function processEpisode(
   const seriesSource = getSeriesSource(source);
   const { language } = seriesSource.meta;
   // Marks the episode row as this source's episode so a re-import finds it.
-  const episodeMarker = `${seriesSource.meta.label} Episode ID: ${episode.rtpId}`;
+  const episodeMarker = markerFor(source, episode.rtpId);
 
   await onStep?.("scraping");
   let scrapedSubtitle;
