@@ -504,6 +504,9 @@ All page routes below live under `src/app/[lang]/` (hidden prefix, see above).
 - `/[series]/[episode]/edit/` - Episode management interface (**admin only**)
 
 ### Directories
+- `/extension/` - Browser extension for RTP Play: plain JavaScript, no build step,
+  not part of the Next app. RTP's selectors live only in `rtp.js`. Subtitle text
+  must never leave the page. See `extension/README.md`.
 - `/src/app/` - Next.js App Router pages and layouts
 - `/src/app/components/` - Reusable UI components, grouped by intent: `layout/`,
   `home/`, `study/`, `phrase/`, `common/`, and `ui/` (shared primitives:
@@ -535,8 +538,8 @@ All page routes below live under `src/app/[lang]/` (hidden prefix, see above).
 - `/src/utils/` - Utility functions for content processing and API interactions
 
 ## Tests & CI
-- `npm test` runs `*.test.ts` files beside their source (`src/`, `worker/`) with
-  `node:test` through `tsx`. Unit tests cover pure logic only: no network and no
+- `npm test` runs `*.test.ts` files beside their source (`src/`, `worker/`; for
+  `extension/`, `*.test.mjs`) with `node:test` through `tsx`. Unit tests cover pure logic only: no network and no
   Supabase. Importing `@/lib/supabase` (or a `src/lib/db/*` module) throws without
   env vars, so put testable logic in a module that doesn't.
 - `npm run typecheck` generates the route types first; plain `tsc` fails on a fresh

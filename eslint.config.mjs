@@ -21,6 +21,28 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
     },
   },
+  // The browser extension: plain scripts that share one global scope, in the
+  // order manifest.json lists them. Its own names are listed here because
+  // no-undef looks at one file at a time.
+  {
+    files: ["extension/*.js"],
+    languageOptions: {
+      sourceType: "script",
+      parserOptions: { sourceType: "script" },
+      globals: Object.fromEntries(
+        [
+          "AbortController", "AbortSignal", "Event", "MutationObserver", "NodeFilter",
+          "URL", "document", "fetch", "location", "module", "setInterval", "window",
+          "CENA_ORIGIN", "PANEL_ID", "PANEL_TEXT", "createMatcher", "createPanel",
+          "findRtpPlayer", "readRtpPage", "watchRtpCaptions",
+        ].map((name) => [name, "readonly"])
+      ),
+    },
+    rules: {
+      "no-undef": "error",
+      "@typescript-eslint/no-unused-vars": ["warn", { vars: "local" }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
