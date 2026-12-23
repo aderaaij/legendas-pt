@@ -10,6 +10,9 @@ import {
   DueCard,
 } from '@/types/spaced-repetition';
 
+/** Ids per `.in()` filter: they go in the URL, which has a length limit. */
+const ID_CHUNK_SIZE = 100;
+
 export class StudyService {
   /**
    * Get cards due for study for a specific episode
@@ -151,6 +154,30 @@ export class StudyService {
     }
 
     return savedStudy;
+  }
+
+  /**
+   * The user's progress on these phrases, in both study directions (so up to
+   * two rows per phrase). Chunked to keep each URL short and each response well
+   * under PostgREST's row cap.
+   */
+  async getCardStudies(userId: string, phraseIds: string[]): Promise<CardStudy[]> {
+    const chunks: string[][] = [];
+    for (let i = 0; i < phraseIds.length; i += ID_CHUNK_SIZE) {
+      chunks.push(phraseIds.slice(i, i + ID_CHUNK_SIZE));
+    }
+    const pages = await Promise.all(
+      chunks.map(async (ids) => {
+        const { data, error } = await supabase
+          .from('user_card_studies')
+          .select('*')
+          .eq('user_id', userId)
+          .in('phrase_id', ids);
+        if (error) throw error;
+        return (data ?? []) as CardStudy[];
+      })
+    );
+    return pages.flat();
   }
 
   /**

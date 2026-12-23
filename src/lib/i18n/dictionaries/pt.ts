@@ -298,6 +298,49 @@ export const pt = {
       dismissed: "Não aceite",
     },
   },
+  /** Reader suggestions for a better translation, from the phrase cards. */
+  suggestions: {
+    button: "Sugerir outra tradução",
+    viewOwn: "Ver a tua sugestão",
+    title: "Sugerir outra tradução",
+    current: "Tradução atual",
+    textLabel: "A tua tradução, em inglês",
+    noteLabel: "Nota (opcional)",
+    notePlaceholder: "O que é que a tradução atual tem de errado?",
+    submit: "Enviar sugestão",
+    submitting: "A enviar…",
+    sent: "Sugestão enviada. Vamos analisá-la antes de mudar a tradução.",
+    errors: {
+      empty: "Escreve a tua tradução.",
+      tooLong: "O texto é demasiado longo.",
+      unchanged: "Essa já é a tradução atual.",
+      alreadyOpen: "Já tens uma sugestão por analisar para esta frase.",
+      limit: "Tens muitas sugestões por analisar. Tenta de novo quando algumas tiverem resposta.",
+      phraseMissing: "Esta frase já não existe. Atualiza a página.",
+      failed: "Não foi possível enviar a sugestão. Tenta novamente.",
+    },
+  },
+  /** The phrase search page (/search). */
+  search: {
+    title: "Pesquisar frases",
+    intro: "Descobre como uma palavra ou expressão é usada nas séries.",
+    label: "Palavra ou expressão, em português ou inglês",
+    placeholder: "Português ou inglês…",
+    idle: "Escreve uma palavra ou expressão para começar.",
+    tooShort: "Escreve pelo menos duas letras.",
+    loading: "A pesquisar…",
+    error: "Não foi possível pesquisar. Tenta novamente.",
+    empty: (query: string) => `Nenhuma frase encontrada para “${query}”.`,
+    resultCount: (n: number) =>
+      n === 1 ? "1 frase encontrada" : `${n} frases encontradas`,
+    capped: (n: number) =>
+      `A mostrar ${n} frases, mas há mais. Escreve mais para restringir a pesquisa.`,
+    meta: {
+      title: "Pesquisar frases — CENA",
+      description:
+        "Pesquisa frases em português e inglês e descobre em que episódio se ouvem.",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sessão para ver o teu perfil",

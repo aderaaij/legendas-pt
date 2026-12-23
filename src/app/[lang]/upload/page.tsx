@@ -14,6 +14,7 @@ import {
   Sparkles,
   SpellCheck,
   Inbox,
+  MessageSquarePlus,
 } from "lucide-react";
 
 import { AdminRoute } from "@/app/components/common/ProtectedRoute";
@@ -30,6 +31,7 @@ import ShowMerger from "./components/ShowMerger";
 import EssentialsBackfill from "./components/EssentialsBackfill";
 import TranslationReviewBackfill from "./components/TranslationReviewBackfill";
 import SeriesRequests from "./components/SeriesRequests";
+import ReaderSuggestionsList from "./components/ReaderSuggestionsList";
 
 export interface SubtitleMetadata {
   source: string;
@@ -40,7 +42,13 @@ export interface SubtitleMetadata {
 
 export default function UploadPage() {
   const [activeTab, setActiveTab] = useState<
-    "upload" | "series" | "requests" | "essentials" | "review" | "merge"
+    | "upload"
+    | "series"
+    | "requests"
+    | "essentials"
+    | "review"
+    | "suggestions"
+    | "merge"
   >("upload");
   // Series URL handed from a user's request to the importer.
   const [importUrl, setImportUrl] = useState("");
@@ -100,6 +108,7 @@ export default function UploadPage() {
     { id: "requests" as const, icon: Inbox, label: "Requests" },
     { id: "essentials" as const, icon: Sparkles, label: "Essentials" },
     { id: "review" as const, icon: SpellCheck, label: "Review" },
+    { id: "suggestions" as const, icon: MessageSquarePlus, label: "Suggestions" },
     { id: "merge" as const, icon: Merge, label: "Merge Shows" },
   ];
 
@@ -254,6 +263,18 @@ export default function UploadPage() {
                       <h2 className="text-xl font-extrabold">Translation Review</h2>
                     </div>
                     <TranslationReviewBackfill />
+                  </div>
+                )}
+
+                {activeTab === "suggestions" && (
+                  <div>
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="rounded-full p-2" style={{ background: "rgba(245,196,81,.15)" }}>
+                        <MessageSquarePlus className="h-5 w-5" style={{ color: "var(--gold)" }} />
+                      </div>
+                      <h2 className="text-xl font-extrabold">Reader Suggestions</h2>
+                    </div>
+                    <ReaderSuggestionsList />
                   </div>
                 )}
 

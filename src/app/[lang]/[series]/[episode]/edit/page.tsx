@@ -8,12 +8,14 @@ import { AdminRoute } from "@/app/components/common/ProtectedRoute";
 import { useEpisodeEdit } from "./useEpisodeEdit";
 import { useEpisodeEssentials } from "./useEpisodeEssentials";
 import { useTranslationReview } from "./useTranslationReview";
+import { useReaderSuggestions } from "./useReaderSuggestions";
 
 import EpisodeEditHeader from "./components/EpisodeEditHeader";
 import EpisodeSettingsCard from "./components/EpisodeSettingsCard";
 import ExtractionsSection from "./components/ExtractionsSection";
 import EssentialsSection from "./components/EssentialsSection";
 import TranslationReviewSection from "./components/TranslationReviewSection";
+import ReaderSuggestionsSection from "./components/ReaderSuggestionsSection";
 
 export default function EpisodeEditPage() {
   const {
@@ -36,6 +38,7 @@ export default function EpisodeEditPage() {
   } = useEpisodeEdit();
   const essentials = useEpisodeEssentials(episodeData?.id);
   const review = useTranslationReview(episodeData?.id);
+  const readerSuggestions = useReaderSuggestions(episodeData?.id, review.reload);
 
   if (loading) {
     return (
@@ -140,6 +143,15 @@ export default function EpisodeEditPage() {
             onReject={review.reject}
             onReload={review.reload}
             onRequestReview={review.requestReview}
+          />
+
+          <ReaderSuggestionsSection
+            suggestions={readerSuggestions.suggestions}
+            error={readerSuggestions.error}
+            busyId={readerSuggestions.busyId}
+            onAccept={readerSuggestions.accept}
+            onReject={readerSuggestions.reject}
+            onReload={readerSuggestions.reload}
           />
 
           <ExtractionsSection

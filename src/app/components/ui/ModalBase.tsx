@@ -9,6 +9,9 @@ interface ModalBaseProps {
   onClose: () => void;
   /** Sizing/spacing classes for the content panel (e.g. "rounded-xl max-w-md w-full p-6"). */
   contentClassName?: string;
+  /** Radix moves focus to a Dialog.Trigger on close; modals opened without one
+   * can put it back themselves here. */
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
 
@@ -23,6 +26,7 @@ export default function ModalBase({
   isOpen,
   onClose,
   contentClassName = "",
+  onCloseAutoFocus,
   children,
 }: ModalBaseProps) {
   return (
@@ -43,7 +47,7 @@ export default function ModalBase({
                 transition={{ duration: 0.2 }}
               />
             </Dialog.Overlay>
-            <Dialog.Content asChild>
+            <Dialog.Content asChild onCloseAutoFocus={onCloseAutoFocus}>
               <motion.div
                 className={`fixed top-1/2 left-1/2 z-50 ${contentClassName}`}
                 style={{

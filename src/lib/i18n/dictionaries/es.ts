@@ -288,6 +288,47 @@ export const es: Dictionary = {
       dismissed: "No aceptada",
     },
   },
+  suggestions: {
+    button: "Sugerir otra traducción",
+    viewOwn: "Ver tu sugerencia",
+    title: "Sugerir otra traducción",
+    current: "Traducción actual",
+    textLabel: "Tu traducción, en inglés",
+    noteLabel: "Nota (opcional)",
+    notePlaceholder: "¿Qué tiene de malo la traducción actual?",
+    submit: "Enviar sugerencia",
+    submitting: "Enviando…",
+    sent: "Sugerencia enviada. La revisaremos antes de cambiar la traducción.",
+    errors: {
+      empty: "Escribe tu traducción.",
+      tooLong: "El texto es demasiado largo.",
+      unchanged: "Esa ya es la traducción actual.",
+      alreadyOpen: "Ya tienes una sugerencia pendiente para esta frase.",
+      limit: "Tienes muchas sugerencias pendientes. Inténtalo de nuevo cuando hayamos revisado algunas.",
+      phraseMissing: "Esta frase ya no existe. Actualiza la página.",
+      failed: "No se ha podido enviar la sugerencia. Inténtalo de nuevo.",
+    },
+  },
+  search: {
+    title: "Buscar frases",
+    intro: "Descubre cómo se usa una palabra o expresión en las series.",
+    label: "Palabra o expresión, en español o inglés",
+    placeholder: "Español o inglés…",
+    idle: "Escribe una palabra o expresión para empezar.",
+    tooShort: "Escribe al menos dos letras.",
+    loading: "Buscando…",
+    error: "No se ha podido buscar. Inténtalo de nuevo.",
+    empty: (query: string) => `No se ha encontrado ninguna frase para «${query}».`,
+    resultCount: (n: number) =>
+      n === 1 ? "1 frase encontrada" : `${n} frases encontradas`,
+    capped: (n: number) =>
+      `Se muestran ${n} frases, pero hay más. Escribe más para acotar la búsqueda.`,
+    meta: {
+      title: "Buscar frases — CENA",
+      description:
+        "Busca frases en español e inglés y descubre en qué episodio se oyen.",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sesión para ver tu perfil",
