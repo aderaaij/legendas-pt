@@ -256,6 +256,16 @@ The application includes an advanced spaced repetition system for optimal langua
 - Intelligent scheduling based on individual memory patterns per cognitive skill
 - Seamless integration with existing authentication and favorites systems
 
+## Phrase Card Progress
+
+The progress bar, state label and progress sort on the episode page come from
+`useCardProgress`: it loads the user's `user_card_studies` once, then
+`SpacedRepetitionGame` reports every saved review through `onStudied`. There is
+no refetch when the modal closes, so a save still in flight at that moment also
+reaches the card. Both study directions have their own row; a card shows the
+direction **reviewed last** (tie: `pt-en`). The pure rules are in
+`src/utils/cardProgress.ts`. No migration.
+
 ## Episode Essentials
 
 Each episode can have a small **essentials** deck: the 20–30 expressions a
@@ -337,6 +347,27 @@ favorite button. Separate from "Translation Review", which is the model's.
 - **Deploy:** apply the migration, then deploy the app; the worker is not
   involved. Without the migration the episode page hides the control and the
   admin views say what to apply.
+
+## Phrase Search
+
+`/search?q=` (public, linked from the nav) finds phrases by a Portuguese,
+Spanish or English term and links each match to its episode. Results are limited
+to shows in the selected language (`shows.language`, null = `pt`) and capped at
+50; the UI says when there are more.
+
+- **Data** (`database/phrase_search.sql`): `search_phrases(p_query, p_language,
+  p_limit)` matches text folded by `phrase_search_text()` (no accents, case or
+  punctuation), backed by trigram indexes, and ranks whole phrase → whole word →
+  part of a word. It is SECURITY INVOKER, so RLS applies. Two-letter terms only
+  match whole words. If the folding changes, reindex.
+- **App:** `src/lib/db/phrase-search.ts` calls the function and, while it does
+  not exist, falls back to an accent-sensitive, unranked query. User input must
+  only reach a PostgREST filter through `containsFilter()`
+  (`src/utils/phraseSearch.ts`), which escapes it. `usePhraseSearch` holds the
+  debounce, abort and URL logic.
+- **Deploy:** app and migration can ship in either order. An already-open tab
+  uses the fallback until it is reloaded. The indexes need the `unaccent` and
+  `pg_trgm` extensions; `scripts/restore-from-cluster-dump.py` creates them.
 
 ## Environment Variables Required
 
@@ -444,6 +475,17 @@ All page routes below live under `src/app/[lang]/` (hidden prefix, see above).
   chosen provider/model is persisted per extraction in `extraction_params`.
 - `/src/types/` - TypeScript type definitions (auth.ts, database.ts, phrase.ts)
 - `/src/utils/` - Utility functions for content processing and API interactions
+
+## Tests & CI
+- `npm test` runs `*.test.ts` files beside their source (`src/`, `worker/`) with
+  `node:test` through `tsx`. Unit tests cover pure logic only: no network and no
+  Supabase. Importing `@/lib/supabase` (or a `src/lib/db/*` module) throws without
+  env vars, so put testable logic in a module that doesn't.
+- `npm run typecheck` generates the route types first; plain `tsc` fails on a fresh
+  clone.
+- `.github/workflows/ci.yml` runs lint, typecheck and tests on Node 22 and 24. It has
+  no secrets and doesn't run `next build`, which prerenders from the live database;
+  Vercel builds each PR.
 
 ## Code instructions
 - Try and put hooks and hook related logic into custom hooks 

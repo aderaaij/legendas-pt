@@ -269,6 +269,26 @@ export const es: Dictionary = {
       failed: "No se ha podido enviar la sugerencia. Inténtalo de nuevo.",
     },
   },
+  search: {
+    title: "Buscar frases",
+    intro: "Descubre cómo se usa una palabra o expresión en las series.",
+    label: "Palabra o expresión, en español o inglés",
+    placeholder: "Español o inglés…",
+    idle: "Escribe una palabra o expresión para empezar.",
+    tooShort: "Escribe al menos dos letras.",
+    loading: "Buscando…",
+    error: "No se ha podido buscar. Inténtalo de nuevo.",
+    empty: (query: string) => `No se ha encontrado ninguna frase para «${query}».`,
+    resultCount: (n: number) =>
+      n === 1 ? "1 frase encontrada" : `${n} frases encontradas`,
+    capped: (n: number) =>
+      `Se muestran ${n} frases, pero hay más. Escribe más para acotar la búsqueda.`,
+    meta: {
+      title: "Buscar frases — CENA",
+      description:
+        "Busca frases en español e inglés y descubre en qué episodio se oyen.",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sesión para ver tu perfil",
