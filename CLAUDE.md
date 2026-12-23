@@ -323,6 +323,27 @@ testing the reviewer was wrong about a third of the time too.
   review. `src/lib/db/phrase-review.ts`
   is in the Next bundle, so it must not import runtime values from `@/lib/llm`.
 
+## Phrase Search
+
+`/search?q=` (public, linked from the nav) finds phrases by a Portuguese,
+Spanish or English term and links each match to its episode. Results are limited
+to shows in the selected language (`shows.language`, null = `pt`) and capped at
+50; the UI says when there are more.
+
+- **Data** (`database/phrase_search.sql`): `search_phrases(p_query, p_language,
+  p_limit)` matches text folded by `phrase_search_text()` (no accents, case or
+  punctuation), backed by trigram indexes, and ranks whole phrase → whole word →
+  part of a word. It is SECURITY INVOKER, so RLS applies. Two-letter terms only
+  match whole words. If the folding changes, reindex.
+- **App:** `src/lib/db/phrase-search.ts` calls the function and, while it does
+  not exist, falls back to an accent-sensitive, unranked query. User input must
+  only reach a PostgREST filter through `containsFilter()`
+  (`src/utils/phraseSearch.ts`), which escapes it. `usePhraseSearch` holds the
+  debounce, abort and URL logic.
+- **Deploy:** app and migration can ship in either order. An already-open tab
+  uses the fallback until it is reloaded. The indexes need the `unaccent` and
+  `pg_trgm` extensions; `scripts/restore-from-cluster-dump.py` creates them.
+
 ## Environment Variables Required
 
 > **Note:** the LLM keys below now belong to the **worker** (`.env.worker`), not

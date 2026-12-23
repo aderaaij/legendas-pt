@@ -258,6 +258,27 @@ export const pt = {
     statEssentials: "essenciais",
     statFirstTry: "à primeira",
   },
+  /** The phrase search page (/search). */
+  search: {
+    title: "Pesquisar frases",
+    intro: "Descobre como uma palavra ou expressão é usada nas séries.",
+    label: "Palavra ou expressão, em português ou inglês",
+    placeholder: "Português ou inglês…",
+    idle: "Escreve uma palavra ou expressão para começar.",
+    tooShort: "Escreve pelo menos duas letras.",
+    loading: "A pesquisar…",
+    error: "Não foi possível pesquisar. Tenta novamente.",
+    empty: (query: string) => `Nenhuma frase encontrada para “${query}”.`,
+    resultCount: (n: number) =>
+      n === 1 ? "1 frase encontrada" : `${n} frases encontradas`,
+    capped: (n: number) =>
+      `A mostrar ${n} frases, mas há mais. Escreve mais para restringir a pesquisa.`,
+    meta: {
+      title: "Pesquisar frases — CENA",
+      description:
+        "Pesquisa frases em português e inglês e descobre em que episódio se ouvem.",
+    },
+  },
   profile: {
     title: "Perfil",
     signInTitle: "Inicia sessão para ver o teu perfil",

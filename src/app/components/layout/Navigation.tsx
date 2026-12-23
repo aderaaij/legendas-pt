@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Upload } from "lucide-react";
+import { Search, Upload } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -58,7 +58,7 @@ export function Navigation() {
   return (
     <>
       <nav
-        className="sticky top-0 z-40 flex items-center gap-6 px-5 py-4 md:px-10"
+        className="sticky top-0 z-40 flex items-center gap-3 px-5 sm:gap-6 py-4 md:px-10"
         style={{
           background:
             "linear-gradient(180deg, rgba(8,8,10,.95), rgba(8,8,10,.55) 70%, transparent)",
@@ -94,6 +94,16 @@ export function Navigation() {
         </div>
 
         <div className="flex-1" />
+
+        <Link
+          href="/search"
+          title={t.search.title}
+          aria-label={t.search.title}
+          className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg"
+          style={{ border: "1px solid var(--border2)", color: "var(--muted)" }}
+        >
+          <Search className="h-[17px] w-[17px]" />
+        </Link>
 
         <LanguageSwitcher />
 
