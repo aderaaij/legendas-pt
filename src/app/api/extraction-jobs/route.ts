@@ -15,7 +15,8 @@ export async function GET(request: NextRequest) {
 
     const token = authHeader.substring(7);
 
-    // Create authenticated Supabase client
+    // Runs as the caller, so RLS on extraction_jobs applies. Pass this client to
+    // every query: the shared one has no session on the server and sees no rows.
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
 
     if (jobId) {
       // Get specific job
-      const job = await PhraseExtractionService.getExtractionJob(jobId);
+      const job = await PhraseExtractionService.getExtractionJob(jobId, supabase);
       if (!job) {
         return NextResponse.json(
           { error: 'Job not found' },
@@ -62,11 +63,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ job });
     } else if (activeOnly) {
       // Get active jobs for user
-      const jobs = await PhraseExtractionService.getActiveExtractionJobs(user.id);
+      const jobs = await PhraseExtractionService.getActiveExtractionJobs(user.id, supabase);
       return NextResponse.json({ jobs });
     } else {
       // Get all jobs for user
-      const jobs = await PhraseExtractionService.getUserExtractionJobs(user.id);
+      const jobs = await PhraseExtractionService.getUserExtractionJobs(user.id, 10, supabase);
       return NextResponse.json({ jobs });
     }
   } catch (error) {
@@ -91,7 +92,8 @@ export async function POST(request: NextRequest) {
 
     const token = authHeader.substring(7);
 
-    // Create authenticated Supabase client
+    // Runs as the caller, so RLS on extraction_jobs applies. Pass this client to
+    // every query: the shared one has no session on the server and sees no rows.
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -117,7 +119,7 @@ export async function POST(request: NextRequest) {
 
     if (action === 'cancel' && jobId) {
       // Cancel a job
-      const job = await PhraseExtractionService.getExtractionJob(jobId);
+      const job = await PhraseExtractionService.getExtractionJob(jobId, supabase);
       if (!job) {
         return NextResponse.json(
           { error: 'Job not found' },
@@ -141,7 +143,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const cancelledJob = await PhraseExtractionService.cancelExtractionJob(jobId);
+      const cancelledJob = await PhraseExtractionService.cancelExtractionJob(jobId, supabase);
       return NextResponse.json({ job: cancelledJob });
     }
 
