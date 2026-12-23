@@ -14,7 +14,7 @@ const episode = (id: string, season: number, number: number, rtpId?: string): Ep
   title: null,
   description: rtpId ? `RTP Episode ID: ${rtpId}` : "A TVDB summary",
 });
-const query = { key: "rtp:p1", seriesUrl: "https://www.rtp.pt/play/p1/a-serie" };
+const query = { source: "rtp" as const, key: "rtp:p1", seriesUrl: "https://www.rtp.pt/play/p1/a-serie" };
 const match = (
   extra: { episodeId?: string; season?: number; number?: number },
   links: ReturnType<typeof link>[],
@@ -50,6 +50,37 @@ test("contradictions are not resolved by guessing", () => {
   assert.equal(match({ episodeId: "e1", number: 3 }, links, [episode("a", 1, 3, "e9")]), undefined);
   // Two rows for the same number.
   assert.equal(match({ number: 3 }, links, [episode("a", 1, 3), episode("b", 1, 3)]), undefined);
+});
+
+test("RTVE: the video id decides, never the link's season", () => {
+  const links = [{ url: "https://www.rtve.es/play/videos/isabel/", season: 1 }];
+  const marked = (id: string, season: number, number: number, videoId: string) => ({
+    ...episode(id, season, number),
+    description: `RTVE Episode ID: ${videoId}`,
+  });
+  const rtve = (
+    extra: { episodeId?: string; season?: number; number?: number },
+    episodes: EpisodeCandidate[]
+  ) =>
+    matchEpisode(
+      { source: "rtve", key: "rtve:isabel", seriesUrl: links[0].url, ...extra },
+      links,
+      episodes
+    )?.id;
+
+  const imported = [marked("s1", 1, 3, "1531390"), marked("s1b", 1, 4, "1538906")];
+  assert.equal(rtve({ episodeId: "1531390" }, imported), "s1");
+  // Season 2's third episode, not imported: with or without the page's season.
+  assert.equal(rtve({ episodeId: "2000000", number: 3 }, imported), undefined);
+  assert.equal(rtve({ episodeId: "2000000", season: 2, number: 3 }, imported), undefined);
+  assert.equal(rtve({ episodeId: "2000000", season: 1, number: 3 }, imported), undefined);
+
+  // Markers overwritten by TVDB: the page has to state both numbers.
+  const unmarked = [episode("a", 1, 3), episode("b", 2, 3)];
+  assert.equal(rtve({ episodeId: "2000000", number: 3 }, unmarked), undefined);
+  assert.equal(rtve({ episodeId: "2000000", number: 3 }, [unmarked[0]]), undefined);
+  assert.equal(rtve({ episodeId: "2000000", season: 2, number: 3 }, unmarked), "b");
+  assert.equal(rtve({ episodeId: "2000000", season: 2, number: 3 }, [unmarked[0]]), undefined);
 });
 
 test("a link without a season counts only when there is one season to choose from", () => {

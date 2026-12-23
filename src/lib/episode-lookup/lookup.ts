@@ -17,7 +17,7 @@ export interface LookupStore<Show extends LibraryEntry = LibraryEntry> {
   listPhrases(episodeId: string): Promise<LookupPhrase[]>;
 }
 
-/** What we have for the RTP page a visitor has open. Never contacts RTP. */
+/** What we have for the RTP or RTVE page a visitor has open. Never contacts either. */
 export async function lookupEpisode<Show extends LibraryEntry>(
   store: LookupStore<Show>,
   query: LookupQuery

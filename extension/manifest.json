@@ -1,13 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "CENA para a RTP Play",
-  "version": "0.1.0",
-  "description": "Mostra as frases do episódio da CENA ao lado do leitor da RTP Play e realça-as quando aparecem nas legendas.",
+  "name": "CENA para RTP Play e RTVE Play",
+  "version": "0.2.0",
+  "description": "As frases do episódio da CENA ao lado do leitor da RTP Play (português) e da RTVE Play (español).",
   "content_scripts": [
     {
       "matches": ["https://www.rtp.pt/play/*"],
-      "js": ["config.js", "rtp.js", "match.js", "panel.js", "content.js"],
-      "css": ["layout.css"],
+      "js": ["config.js", "captions.js", "rtp.js", "match.js", "panel.js", "content.js"],
+      "css": ["layout.css", "rtp.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.rtve.es/play/videos/*"],
+      "js": ["config.js", "captions.js", "rtve.js", "match.js", "panel.js", "content.js"],
+      "css": ["layout.css", "rtve.css"],
       "run_at": "document_idle"
     }
   ]

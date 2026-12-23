@@ -1,0 +1,25 @@
+/* Makes room beside RTP's player. */
+@media (min-width: 992px) {
+  [data-cena='row'] {
+    display: flex !important;
+  }
+
+  [data-cena='player'] {
+    align-self: flex-start;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* As tall as the player: its content is taken out of the flow and scrolls (panel.js). */
+  [data-cena='row'] > #cena-companion {
+    flex: 0 0 340px;
+    margin: 6px 0 0 12px;
+    min-height: 380px;
+    position: relative;
+  }
+
+  [data-cena='row'] > #cena-companion[data-collapsed] {
+    flex-basis: 48px;
+    min-height: 0;
+  }
+}

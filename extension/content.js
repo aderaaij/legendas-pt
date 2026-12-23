@@ -16,22 +16,22 @@ async function lookUp(page, signal) {
 }
 
 /** Puts the panel beside the player, or in a corner of a page without one. Returns a function that undoes it. */
-function placePanel(host, rtp) {
+function placePanel(host, video) {
   // Left behind when the extension was reloaded.
   document.getElementById(PANEL_ID)?.remove();
-  if (!rtp) {
+  if (!video) {
     host.dataset.floating = '';
     document.body.append(host);
     return () => host.remove();
   }
-  rtp.row.dataset.cena = 'row';
-  rtp.player.dataset.cena = 'player';
-  rtp.row.append(host);
+  video.row.dataset.cena = 'row';
+  video.player.dataset.cena = 'player';
+  video.player.after(host);
   resizePlayer();
   return () => {
     host.remove();
-    delete rtp.row.dataset.cena;
-    delete rtp.player.dataset.cena;
+    delete video.row.dataset.cena;
+    delete video.player.dataset.cena;
     resizePlayer();
   };
 }
@@ -43,17 +43,17 @@ function resizePlayer() {
 
 /** Shows the panel for the page now open. Returns a function that takes everything away again. */
 function openCompanion() {
-  const page = readRtpPage(document, location);
+  const page = SITE.readPage(document, location);
   if (!page) return () => {};
-  const rtp = findRtpPlayer(document);
+  const video = SITE.findPlayer(document);
   const leaving = new AbortController();
   const cleanups = [() => leaving.abort()];
-  const panel = createPanel({ onToggle: () => { if (rtp) resizePlayer(); } });
+  const panel = createPanel({ onToggle: () => { if (video) resizePlayer(); } });
   let placed = false;
   const place = () => {
     if (placed) return;
     placed = true;
-    cleanups.push(placePanel(panel.host, rtp));
+    cleanups.push(placePanel(panel.host, video));
   };
 
   const showEpisode = (answer) => {
@@ -64,9 +64,9 @@ function openCompanion() {
       { title: PANEL_TEXT.essentials, items: essentials },
       { title: PANEL_TEXT.phrases, items: phrases },
     ]);
-    if (!rtp) return;
+    if (!video) return;
     const match = createMatcher([...essentials, ...phrases]);
-    cleanups.push(watchRtpCaptions(rtp.player, (caption) => {
+    cleanups.push(SITE.watchCaptions(video.player, (caption) => {
       view.captionsFound();
       view.highlight(match(caption));
     }));
@@ -94,7 +94,7 @@ function openCompanion() {
   return () => { for (const cleanup of cleanups) cleanup(); };
 }
 
-// RTP loads a new page for each episode. In case it stops doing so, start again when the address changes.
+// Both sites load a new page for each episode. In case one stops doing so, start again when the address changes.
 let openPath = location.pathname;
 let closeCompanion = openCompanion();
 setInterval(() => {

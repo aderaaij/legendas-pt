@@ -389,21 +389,25 @@ import or any LLM work.**
 
 ## Episode Lookup (browser extension)
 
-`GET /api/episode-lookup?url=<RTP Play address>` tells the RTP Play companion
+`GET /api/episode-lookup?url=<RTP Play or RTVE Play address>` tells the companion
 extension what we have for the page someone has open: `episode` (essentials and
 phrases), `series` (known show, unsure which episode) or `none` (a link to
-`/request?url=…`, which fills in the form but never submits it). RTP only.
+`/request?url=…`, which fills in the form but never submits it). RTVE's short
+links (`/v/`, `/pr/`) are refused: they don't name the program, and in a browser
+they redirect.
 
 - **Public:** no sign-in, open CORS, cached for 5 minutes, read through the anon
-  client. It never contacts RTP, and the route must not log the address (it says
+  client. It never contacts RTP or RTVE, and the route must not log the address (it says
   what someone is watching).
 - **Columns** (`src/lib/episode-lookup/store.ts`): name every one. Never select
   `content_full`, `content_preview` or `*` from `phrase_extractions`, also not in
   an embed: the public key may not read the subtitle text.
-- **Matching** (`match.ts`): RTP's episode id, kept in `episodes.description` as a
+- **Matching** (`match.ts`): the broadcaster's episode id, kept in `episodes.description` as a
   marker (`src/lib/sources/episode-marker.ts`; TVDB data can overwrite it), else
   the program's season from `shows.rtp_links` plus the `episode` number the page
-  passes (and `season`, if it shows one). Any doubt gives `series`, not a guess.
+  passes (and `season`, if it shows one). RTVE has one program for all seasons, so
+  there the link's season is ignored and the page must pass both numbers. Any
+  doubt gives `series`, not a guess.
 - The answer's shape (`src/types/episode-lookup.ts`) is a contract with installed
   extensions: add fields, don't rename or remove them.
 
@@ -530,8 +534,9 @@ All page routes below live under `src/app/[lang]/` (hidden prefix, see above).
 - `/[series]/[episode]/edit/` - Episode management interface (**admin only**)
 
 ### Directories
-- `/extension/` - Browser extension for RTP Play: plain JavaScript, no build step,
-  not part of the Next app. RTP's selectors live only in `rtp.js`. Subtitle text
+- `/extension/` - Browser extension for RTP Play and RTVE Play: plain JavaScript, no
+  build step, not part of the Next app. What depends on a site's pages lives only in
+  `rtp.js`/`rtp.css` and `rtve.js`/`rtve.css`. Subtitle text
   must never leave the page. See `extension/README.md`.
 - `/src/app/` - Next.js App Router pages and layouts
 - `/src/app/components/` - Reusable UI components, grouped by intent: `layout/`,
