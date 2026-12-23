@@ -75,8 +75,8 @@ worker-only `docker-compose.yml`). The worker needs `NEXT_PUBLIC_SUPABASE_URL`,
 **Required DB migrations** (in `database/`, idempotent — apply with `psql`):
 `extraction_jobs_table.sql`, `add_queued_status.sql`, `worker_status_table.sql`,
 `enable_realtime_extraction_jobs.sql`, `user_card_studies_learning_steps.sql`,
-`essentials.sql`, `phrase_review.sql`. Deploy order for schema changes:
-migration → worker → app.
+`essentials.sql`, `phrase_review.sql`, `tighten_access.sql`. Deploy order for
+schema changes: migration → worker → app.
 
 After this split, the LLM keys (`OPENAI_API_KEY`, etc.) live **only** on the
 worker and should be **removed from the Vercel env**; the `ai`/`@ai-sdk/*` SDK no
@@ -133,7 +133,9 @@ To restore a `db_cluster` backup into a brand-new Supabase project:
    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
    WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relrowsecurity;
    ```
-   Any row returned is a table with RLS **off** — re-run the relevant migration
+   Then run `database/tighten_access.sql`, after `enable_rls_user_tables.sql` if
+   that was re-run: older backups and that file bring back broader access.
+   Any row returned above is a table with RLS **off** — re-run the relevant migration
    (or `ALTER TABLE public.<t> ENABLE ROW LEVEL SECURITY`). Supabase's own
    "rls_disabled_in_public" advisor also catches this.
 
