@@ -323,6 +323,31 @@ testing the reviewer was wrong about a third of the time too.
   review. `src/lib/db/phrase-review.ts`
   is in the Next bundle, so it must not import runtime values from `@/lib/llm`.
 
+## Reader Suggestions
+
+Signed-in users can suggest a better translation (plus an optional note) from
+the phrase cards on the episode page; signed-out users see no control, like the
+favorite button. Separate from "Translation Review", which is the model's.
+
+- **Data** (`database/phrase_suggestions.sql`): `phrase_suggestions`, one row per
+  suggestion (`pending` → `accepted` | `rejected`, final). Clients may only send
+  `phrase_id`, `suggested_translation` and `note` (column grants); triggers fill
+  in the rest: the phrase and translation as they were, the resolver, the time.
+  Users read their own rows, admins read and resolve all. The database also
+  enforces text lengths, one open suggestion per user and phrase, and 20 open
+  per user. Deleting a phrase (also by re-extraction) keeps its suggestions with
+  `phrase_id` null; they can only be dismissed.
+- **App:** `src/lib/db/phrase-suggestions.ts` (queries),
+  `src/utils/phraseSuggestions.ts` (validation, error mapping and drift; its
+  limits and error names mirror the SQL), `components/phrase/SuggestTranslation/`
+  and `useTranslationSuggestions` on the episode page.
+- **Admin UI:** the "Reader suggestions" card on the episode edit page
+  (`useReaderSuggestions`; accept goes through `updatePhrase`) and the
+  Suggestions tab on `/upload`, which lists episodes with open suggestions.
+- **Deploy:** apply the migration, then deploy the app; the worker is not
+  involved. Without the migration the episode page hides the control and the
+  admin views say what to apply.
+
 ## Phrase Search
 
 `/search?q=` (public, linked from the nav) finds phrases by a Portuguese,

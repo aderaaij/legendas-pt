@@ -13,6 +13,7 @@ import {
   Merge,
   Sparkles,
   SpellCheck,
+  MessageSquarePlus,
 } from "lucide-react";
 
 import { AdminRoute } from "@/app/components/common/ProtectedRoute";
@@ -28,6 +29,7 @@ import UploadLanguagePicker from "./components/UploadLanguagePicker";
 import ShowMerger from "./components/ShowMerger";
 import EssentialsBackfill from "./components/EssentialsBackfill";
 import TranslationReviewBackfill from "./components/TranslationReviewBackfill";
+import ReaderSuggestionsList from "./components/ReaderSuggestionsList";
 
 export interface SubtitleMetadata {
   source: string;
@@ -38,7 +40,7 @@ export interface SubtitleMetadata {
 
 export default function UploadPage() {
   const [activeTab, setActiveTab] = useState<
-    "upload" | "series" | "essentials" | "review" | "merge"
+    "upload" | "series" | "essentials" | "review" | "suggestions" | "merge"
   >("upload");
   // Manual uploads default to the target language selected in the nav.
   const { lang } = useLanguage();
@@ -95,6 +97,7 @@ export default function UploadPage() {
     { id: "series" as const, icon: Globe, label: "Series Import" },
     { id: "essentials" as const, icon: Sparkles, label: "Essentials" },
     { id: "review" as const, icon: SpellCheck, label: "Review" },
+    { id: "suggestions" as const, icon: MessageSquarePlus, label: "Suggestions" },
     { id: "merge" as const, icon: Merge, label: "Merge Shows" },
   ];
 
@@ -232,6 +235,18 @@ export default function UploadPage() {
                       <h2 className="text-xl font-extrabold">Translation Review</h2>
                     </div>
                     <TranslationReviewBackfill />
+                  </div>
+                )}
+
+                {activeTab === "suggestions" && (
+                  <div>
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="rounded-full p-2" style={{ background: "rgba(245,196,81,.15)" }}>
+                        <MessageSquarePlus className="h-5 w-5" style={{ color: "var(--gold)" }} />
+                      </div>
+                      <h2 className="text-xl font-extrabold">Reader Suggestions</h2>
+                    </div>
+                    <ReaderSuggestionsList />
                   </div>
                 )}
 

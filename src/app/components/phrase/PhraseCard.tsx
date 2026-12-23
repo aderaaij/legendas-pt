@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { ExtractedPhrase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -16,6 +18,8 @@ interface PhraseCardProps {
   showProgress?: boolean;
   viewMode?: "grid" | "list";
   showTimestamp?: boolean;
+  /** Extra controls, shown before the favorite button. */
+  actions?: ReactNode;
 }
 
 function stateMeta(
@@ -49,6 +53,7 @@ export const PhraseCard = ({
   isLearned = false,
   showProgress = false,
   viewMode = "grid",
+  actions,
 }: PhraseCardProps) => {
   const { t } = useLanguage();
   const { label, color } = stateMeta(learningState, isLearned, t.study.states);
@@ -82,6 +87,7 @@ export const PhraseCard = ({
             {phrase.translation}
           </div>
         </div>
+        {actions}
         <FavoriteButton
           phraseId={phrase.id}
           isFavorite={isFavorite}
@@ -106,7 +112,8 @@ export const PhraseCard = ({
             {phrase.phrase}
           </div>
         </div>
-        <div className="shrink-0">
+        <div className="flex shrink-0 items-start gap-2.5">
+          {actions}
           <FavoriteButton
             phraseId={phrase.id}
             size={17}
